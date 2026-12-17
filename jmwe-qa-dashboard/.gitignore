@@ -1,0 +1,7 @@
+data/runs/
+data/history.json
+dashboard/dashboard-data.json
+artifacts/
+.env
+__pycache__/
+*.pyc

@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JMWE — QA Automation Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root,
+      [data-theme="dark"] {
+        --bg-page: #0d1117;
+        --bg-card: #161b22;
+        --bg-elevated: #1c2430;
+        --bg-table-head: #1c2430;
+        --bg-row-hover: #1f2937;
+        --bg-row-selected: #172554;
+        --border: #30363d;
+        --divider: #21262d;
+        --text-primary: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --action: #2563eb;
+        --action-hover: #1d4ed8;
+        --link: #60a5fa;
+        --focus: #93c5fd;
+        --pass-fg: #34d399;
+        --pass-bg: #064e3b;
+        --fail-fg: #f87171;
+        --fail-bg: #450a0a;
+        --skip-fg: #fbbf24;
+        --skip-bg: #422006;
+        --verify-fg: #c084fc;
+        --verify-bg: #3b0764;
+        --info-fg: #60a5fa;
+        --info-bg: #172554;
+        --neutral-fg: #94a3b8;
+        --neutral-bg: #1e293b;
+        --code-bg: #0d1117;
+        --code-text: #cbd5e1;
+        --drawer-bg: #161b22;
+        --shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+      }
+      [data-theme="light"] {
+        --bg-page: #f8fafc;
+        --bg-card: #ffffff;
+        --bg-elevated: #f1f5f9;
+        --bg-table-head: #f1f5f9;
+        --bg-row-hover: #f1f5f9;
+        --bg-row-selected: #dbeafe;
+        --border: #e2e8f0;
+        --divider: #e2e8f0;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --pass-fg: #047857;
+        --pass-bg: #d1fae5;
+        --fail-fg: #dc2626;
+        --fail-bg: #fee2e2;
+        --skip-fg: #a16207;
+        --skip-bg: #fef3c7;
+        --verify-fg: #7e22ce;
+        --verify-bg: #f3e8ff;
+        --code-bg: #f1f5f9;
+        --code-text: #334155;
+        --drawer-bg: #ffffff;
+        --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 14px;
+        background: var(--bg-page);
+        color: var(--text-primary);
+        line-height: 1.5;
+      }
+      .page {
+        padding: 24px;
+        max-width: none;
+        width: 100%;
+      }
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+      /* Header */
+      .header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 24px;
+      }
+      .header-title {
+        font-size: 24px;
+        font-weight: 600;
+        margin: 0;
+        line-height: 1.2;
+      }
+      .header-sub {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin: 4px 0 0;
+      }
+      .header-meta {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background 150ms, border-color 150ms;
+        font-family: inherit;
+      }
+      .btn:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .btn-primary {
+        background: var(--action);
+        color: #fff;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: var(--action-hover);
+      }
+      .btn-secondary {
+        background: var(--bg-card);
+        color: var(--text-primary);
+        border-color: var(--border);
+      }
+      .btn-secondary:hover:not(:disabled) {
+        background: var(--bg-elevated);
+      }
+      .btn-danger {
+        background: var(--bg-card);
+        color: var(--fail-fg);
+        border-color: var(--border);
+      }
+      .btn-danger:hover:not(:disabled) {
+        background: var(--fail-bg);
+        border-color: var(--fail-fg);
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .btn .spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .icon-btn {
+        width: 36px;
+        padding: 0;
+        justify-content: center;
+      }
+      /* Metrics */
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .metric-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 18px;
+        cursor: default;
+        transition: border-color 150ms, background 150ms;
+        box-shadow: var(--shadow);
+      }
+      .metric-card.clickable {
+        cursor: pointer;
+      }
+      .metric-card.clickable:hover {
+        border-color: var(--link);
+        background: var(--bg-elevated);
+      }
+      .metric-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .metric-value {
+        font-size: 30px;
+        font-weight: 600;
+        margin-top: 4px;
+        line-height: 1.1;
+      }
+      .metric-hint {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+      /* Distribution */
+      .dist-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+      }
+      .dist-bar {
+        display: flex;
+        height: 10px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--bg-elevated);
+        margin: 12px 0;
+      }
+      .dist-seg {
+        min-width: 2px;
+        transition: width 180ms;
+      }
+      .dist-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 24px;
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+      .dist-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+      }
+      /* History chart */
+      .history-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 24px;
+        overflow: hidden;
+      }
+      .history-panel summary {
+        padding: 14px 20px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .history-panel summary::-webkit-details-marker {
+        display: none;
+      }
+      .history-bars {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        padding: 0 20px 16px;
+        overflow-x: auto;
+        min-height: 120px;
+      }
+      .history-col {
+        flex: 0 0 40px;
+        text-align: center;
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+      .history-stack {
+        display: flex;
+        flex-direction: column-reverse;
+        height: 72px;
+        width: 32px;
+        margin: 0 auto 6px;
+        border-radius: 4px;
+        overflow: hidden;
+        background: var(--bg-elevated);
+      }
+      .history-stack span {
+        width: 100%;
+      }
+      /* Tabs */
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 16px;
+      }
+      .tab {
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 10px 14px;
+        margin-bottom: -1px;
+        font-size: 14px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-family: inherit;
+        font-weight: 500;
+        transition: color 150ms, border-color 150ms;
+      }
+      .tab:hover {
+        color: var(--text-primary);
+      }
+      .tab.active {
+        color: var(--link);
+        border-bottom-color: var(--link);
+        font-weight: 600;
+      }
+      .tab .info {
+        display: inline-flex;
+        margin-left: 4px;
+        opacity: 0.7;
+        cursor: help;
+      }
+      /* Toolbar */
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .toolbar input,
+      .toolbar select {
+        height: 36px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        padding: 0 12px;
+        font-size: 13px;
+        font-family: inherit;
+      }
+      .toolbar input {
+        min-width: 240px;
+        flex: 1 1 200px;
+      }
+      .toolbar select {
+        min-width: 140px;
+      }
+      .result-count {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-left: auto;
+      }
+      .link-btn {
+        background: none;
+        border: none;
+        color: var(--link);
+        font-size: 12px;
+        cursor: pointer;
+        font-family: inherit;
+        padding: 4px 8px;
+      }
+      /* Table */
+      .table-wrap {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: auto;
+        background: var(--bg-card);
+      }
+      table.data {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      table.data th {
+        text-align: left;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        padding: 12px 16px;
+        background: var(--bg-table-head);
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      table.data td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--divider);
+        vertical-align: top;
+        min-height: 64px;
+      }
+      table.data tr.data-row {
+        cursor: pointer;
+        transition: background 120ms;
+      }
+      table.data tr.data-row:hover td {
+        background: var(--bg-row-hover);
+      }
+      .tc-link {
+        color: var(--link);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .tc-link:hover {
+        text-decoration: underline;
+      }
+      .tc-name {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 2px;
+        line-height: 1.35;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 6px;
+        text-transform: capitalize;
+      }
+      .err-summary {
+        font-size: 13px;
+        color: var(--text-primary);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        margin-top: 4px;
+      }
+      .streak-pill {
+        font-size: 12px;
+        font-weight: 500;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: var(--neutral-bg);
+        color: var(--neutral-fg);
+      }
+      .streak-pill.amber {
+        background: var(--skip-bg);
+        color: var(--skip-fg);
+      }
+      .streak-pill.red {
+        background: var(--fail-bg);
+        color: var(--fail-fg);
+      }
+      .thumb-btn {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px;
+        cursor: pointer;
+        line-height: 0;
+      }
+      .thumb-btn .img-frame img {
+        object-fit: contain;
+      }
+      .chev {
+        color: var(--text-muted);
+      }
+      .empty-state {
+        text-align: center;
+        padding: 48px 24px;
+        color: var(--text-secondary);
+      }
+      .empty-state h3 {
+        margin: 8px 0;
+        font-size: 16px;
+        color: var(--text-primary);
+      }
+      /* Drawer */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 150ms;
+        z-index: 40;
+      }
+      .overlay.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: min(44vw, 640px);
+        min-width: min(320px, 100vw);
+        max-width: 100%;
+        height: 100%;
+        background: var(--drawer-bg);
+        border-left: 1px solid var(--border);
+        transform: translateX(100%);
+        transition: transform 180ms;
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .drawer.open {
+        transform: translateX(0);
+      }
+      .drawer-head {
+        padding: 20px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .drawer-body {
+        padding: 20px;
+        overflow-y: auto;
+        flex: 1;
+      }
+      .drawer-section {
+        margin-bottom: 20px;
+      }
+      .drawer-section h4 {
+        margin: 0 0 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+      pre.log {
+        margin: 0;
+        padding: 12px 14px;
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--code-text);
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 280px;
+        overflow: auto;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+      .drawer-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      /* Modal */
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(0, 0, 0, 0.7);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 150ms;
+      }
+      .modal.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .modal-inner {
+        position: relative;
+        max-width: 96vw;
+        max-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #0d1117;
+        border: 1px solid var(--border);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+      }
+      .modal-caption {
+        font-size: 12px;
+        color: #94a3b8;
+        text-align: center;
+        width: 100%;
+      }
+      .modal img {
+        display: block;
+        max-width: 92vw;
+        max-height: 78vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 4px;
+        border: 1px solid #30363d;
+        background-color: #1e293b;
+        background-image: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%);
+        background-size: 16px 16px;
+      }
+      .modal img.loading {
+        min-width: 240px;
+        min-height: 140px;
+        opacity: 0.35;
+      }
+      .modal img.broken {
+        min-width: 240px;
+        min-height: 140px;
+        object-fit: contain;
+        padding: 24px;
+      }
+      .img-frame {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background-color: #1e293b;
+        background-image: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%);
+        background-size: 10px 10px;
+        min-width: 48px;
+        min-height: 36px;
+      }
+      .img-frame img {
+        width: 48px;
+        height: 36px;
+        object-fit: contain;
+        display: block;
+      }
+      .shot-open {
+        font-size: 11px;
+        color: var(--link);
+        margin-left: 4px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        font-size: 13px;
+        z-index: 70;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 150ms, transform 150ms;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .toast.ok {
+        border-color: var(--pass-fg);
+      }
+      .toast.err {
+        border-color: var(--fail-fg);
+      }
+      #import-file {
+        display: none;
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <div>
+          <h1 class="header-title">JMWE</h1>
+          <p class="header-sub">QA Automation Dashboard</p>
+          <div class="header-meta" id="header-meta">Loading…</div>
+        </div>
+        <div class="header-actions">
+          <input type="file" id="import-file" accept=".zip,.gz,.tgz,application/zip,application/gzip,application/x-gzip,*/*" />
+          <button type="button" class="btn btn-primary" id="btn-import" aria-label="Import report">
+            <span id="import-icon">↑</span>
+            <span id="import-label">Import report</span>
+          </button>
+          <a class="btn btn-secondary" id="pw-link" href="#" target="_blank" rel="noopener">Playwright report ↗</a>
+          <button type="button" class="btn btn-danger" id="btn-clear" aria-label="Clear all imported data">
+            Clear all data
+          </button>
+          <button type="button" class="btn btn-secondary icon-btn" id="btn-theme" aria-label="Toggle theme">◐</button>
+        </div>
+      </header>
+
+      <section class="metrics" id="metrics"></section>
+
+      <section class="dist-panel" id="dist-panel" aria-label="Test distribution"></section>
+
+      <details class="history-panel" id="history-panel" hidden>
+        <summary>Execution history <span class="metric-hint">last imports</span></summary>
+        <div class="history-bars" id="history-bars"></div>
+      </details>
+
+      <nav class="tabs" id="tabs" aria-label="Results"></nav>
+
+      <div class="toolbar hidden" id="toolbar"></div>
+
+      <div class="result-count" id="result-count"></div>
+
+      <div class="table-wrap" id="table-wrap">
+        <div class="empty-state" id="loading-state">Loading results…</div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <button type="button" class="btn btn-secondary" style="float: right" id="drawer-close">Close</button>
+        <h2 id="drawer-title" style="font-size: 18px; margin: 0 0 4px"></h2>
+        <p id="drawer-sub" style="margin: 0; color: var(--text-secondary); font-size: 14px"></p>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+
+    <div class="modal" id="modal" role="dialog" aria-label="Screenshot">
+      <div class="modal-inner" id="modal-inner">
+        <img id="modal-img" alt="Test screenshot" class="loading" />
+        <p class="modal-caption" id="modal-caption">Loading screenshot…</p>
+        <a href="#" id="modal-open-tab" class="shot-open" target="_blank" rel="noopener">Open image in new tab</a>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      const JIRA = "https://appfire.atlassian.net/jira/browse/";
+      let DATA = null;
+      let activeTab = localStorage.getItem("jmwe-tab") || "failed";
+      const filters = { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: "streak-desc", skipCat: "" };
+
+      const $ = (id) => document.getElementById(id);
+
+      /** PNG paths must be loaded from the same origin as serve.py (not file://). */
+      function assetUrl(path) {
+        if (!path) return "";
+        if (path.startsWith("http://") || path.startsWith("https://")) return path;
+        const rel = path.startsWith("/") ? path : `/${path}`;
+        return `${window.location.origin}${rel}`;
+      }
+
+      function bindImage(img) {
+        if (!img || img.dataset.bound) return;
+        img.dataset.bound = "1";
+        img.addEventListener("error", () => {
+          img.classList.add("broken");
+          img.alt = "Screenshot failed to load — re-import artifact with report/data/";
+        });
+      }
+
+      function initTheme() {
+        const saved = localStorage.getItem("jmwe-theme") || "dark";
+        document.documentElement.setAttribute("data-theme", saved);
+        $("btn-theme").addEventListener("click", () => {
+          const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          localStorage.setItem("jmwe-theme", next);
+        });
+      }
+
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function stripAnsi(s) {
+        return String(s).replace(/\x1b\[[0-9;]*m/g, "");
+      }
+
+      function formatWhen(isoOrMs) {
+        if (isoOrMs == null) return "—";
+        const d = typeof isoOrMs === "number" ? new Date(isoOrMs) : new Date(isoOrMs);
+        if (Number.isNaN(d.getTime())) return String(isoOrMs);
+        return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+      }
+
+      function displayName(title, key) {
+        const t = (title || "").trim();
+        if (t.startsWith(key)) return t.slice(key.length).replace(/^[\s\-–—:]+/, "").trim() || t;
+        return t;
+      }
+
+      function classifyError(msg) {
+        const m = stripAnsi(msg || "").toLowerCase();
+        let category = "Unknown";
+        if (m.includes("timeout")) category = "Timeout";
+        else if (m.includes("expect(") || m.includes("tobe") || m.includes("received:")) category = "Assertion";
+        else if (m.includes("apirequest") || m.includes("api request") || m.includes("status:"))
+          category = "API error";
+        else if (m.includes("locator") || m.includes("click") || m.includes("navigation"))
+          category = "Navigation";
+        else if (m.includes("testmail") || m.includes("email")) category = "Email delivery";
+        else if (m.includes("env") || m.includes("config") || m.includes("variable"))
+          category = "Configuration";
+        let summary = stripAnsi(msg || "").split("\n")[0].replace(/^Error:\s*/i, "").slice(0, 120);
+        if (category === "Timeout") summary = "Timeout — " + (summary.includes("exceeded") ? summary : "operation exceeded time limit");
+        if (category === "Assertion") summary = "Assertion — expected value mismatch";
+        if (category === "Email delivery") summary = "Email delivery — no email received in time window";
+        return { category, summary };
+      }
+
+      function classifySkip(reason) {
+        const r = (reason || "").toLowerCase();
+        if (!r.trim()) return "Unknown";
+        if (r.includes("set ") && r.includes("project")) return "Missing configuration";
+        if (r.includes("environment") || r.includes("jsm")) return "Environment limitation";
+        if (r.includes("no issue security") || r.includes("prerequisite"))
+          return "Missing test prerequisites";
+        if (r.includes("skip") || r.includes("intentional")) return "Intentionally skipped";
+        return "Unknown";
+      }
+
+      function toast(msg, ok = true) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.className = "toast show " + (ok ? "ok" : "err");
+        setTimeout(() => el.classList.remove("show"), 3200);
+      }
+
+      function passRate(stats) {
+        const p = stats.expected ?? 0;
+        const f = stats.unexpected ?? 0;
+        if (p + f === 0) return 0;
+        return (100 * p) / (p + f);
+      }
+
+      function renderHeader() {
+        const run = DATA.currentRun || {};
+        const stats = run.stats || {};
+        const lastRun = formatWhen(run.startTime) !== "—" ? formatWhen(run.startTime) : formatWhen(DATA.generatedAt);
+        $("header-meta").innerHTML = `
+          <span>Last run: <strong>${esc(lastRun)}</strong></span>
+          <span>Data refreshed: ${esc(formatWhen(DATA.generatedAt))}</span>
+          <span title="Run id: ${esc(run.id || "")}">Label: ${esc(run.label || "—")}</span>`;
+        const pw = run.playwrightReportUrl;
+        const link = $("pw-link");
+        if (pw) {
+          link.href = pw;
+          link.classList.remove("hidden");
+        } else link.classList.add("hidden");
+      }
+
+      function renderMetrics() {
+        const s = DATA.currentRun?.stats || {};
+        const passed = s.expected ?? 0;
+        const failed = s.unexpected ?? 0;
+        const skipped = s.skipped ?? 0;
+        const total = s.total ?? passed + failed + skipped;
+        const verify = (DATA.failedToVerify || []).length;
+        const rate = passRate(s).toFixed(1);
+        const cards = [
+          { label: "Total tests", value: total, key: null },
+          { label: "Passed", value: passed, cls: "pass-fg", key: null },
+          { label: "Failed", value: failed, cls: "fail-fg", tab: "failed" },
+          { label: "Skipped", value: skipped, cls: "skip-fg", tab: "skipped" },
+          {
+            label: "Pass rate",
+            value: rate + "%",
+            hint: "Passed ÷ (Passed + Failed); skipped excluded",
+            key: null,
+          },
+          { label: "Failed to verify", value: verify, cls: "verify-fg", tab: "verify" },
+        ];
+        $("metrics").innerHTML = cards
+          .map((c) => {
+            const click = c.tab ? `data-tab-jump="${c.tab}" class="metric-card clickable"` : `class="metric-card"`;
+            return `<div ${click}>
+              <div class="metric-label">${esc(c.label)}</div>
+              <div class="metric-value" style="color:var(--${c.cls || "text-primary"})">${esc(c.value)}</div>
+              ${c.hint ? `<div class="metric-hint" title="${esc(c.hint)}">${esc(c.hint)}</div>` : ""}
+            </div>`;
+          })
+          .join("");
+        $("metrics").querySelectorAll("[data-tab-jump]").forEach((el) => {
+          el.addEventListener("click", () => setTab(el.dataset.tabJump));
+        });
+      }
+
+      function renderDistribution() {
+        const s = DATA.currentRun?.stats || {};
+        const p = s.expected ?? 0;
+        const f = s.unexpected ?? 0;
+        const sk = s.skipped ?? 0;
+        const total = s.total || p + f + sk || 1;
+        const pct = (n) => ((100 * n) / total).toFixed(1);
+        $("dist-panel").innerHTML = `
+          <div style="font-weight:600;font-size:14px">Test result distribution</div>
+          <div class="dist-bar" role="img" aria-label="Distribution of test results">
+            <div class="dist-seg" style="width:${pct(p)}%;background:var(--pass-fg)" title="Passed ${p} (${pct(p)}%)"></div>
+            <div class="dist-seg" style="width:${pct(f)}%;background:var(--fail-fg)" title="Failed ${f} (${pct(f)}%)"></div>
+            <div class="dist-seg" style="width:${pct(sk)}%;background:var(--skip-fg)" title="Skipped ${sk} (${pct(sk)}%)"></div>
+          </div>
+          <div class="dist-legend">
+            <span><span class="dist-dot" style="background:var(--pass-fg)"></span>Passed ${p} (${pct(p)}%)</span>
+            <span><span class="dist-dot" style="background:var(--fail-fg)"></span>Failed ${f} (${pct(f)}%)</span>
+            <span><span class="dist-dot" style="background:var(--skip-fg)"></span>Skipped ${sk} (${pct(sk)}%)</span>
+          </div>`;
+      }
+
+      function renderHistory() {
+        const hist = DATA.runHistory || [];
+        const panel = $("history-panel");
+        if (hist.length < 2) {
+          panel.hidden = true;
+          return;
+        }
+        panel.hidden = false;
+        $("history-bars").innerHTML = hist
+          .map((r) => {
+            const st = r.stats || {};
+            const p = st.expected ?? 0;
+            const f = st.unexpected ?? 0;
+            const sk = st.skipped ?? 0;
+            const sum = p + f + sk || 1;
+            const hp = (72 * p) / sum;
+            const hf = (72 * f) / sum;
+            const hsk = (72 * sk) / sum;
+            const tip = `Imported ${formatWhen(r.ingestedAt)}\\nPassed ${p}, Failed ${f}, Skipped ${sk}`;
+            return `<div class="history-col" title="${esc(tip)}">
+              <div class="history-stack">
+                <span style="height:${hp}px;background:var(--pass-fg)"></span>
+                <span style="height:${hf}px;background:var(--fail-fg)"></span>
+                <span style="height:${hsk}px;background:var(--skip-fg)"></span>
+              </div>
+              ${esc((r.id || "").slice(4, 8) || "")}
+            </div>`;
+          })
+          .join("");
+      }
+
+      function setTab(tab) {
+        activeTab = tab;
+        localStorage.setItem("jmwe-tab", tab);
+        document.querySelectorAll(".tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tab);
+        });
+        renderToolbar();
+        renderTable();
+      }
+
+      function renderTabs() {
+        const f = (DATA.failedTests || []).length;
+        const sk = (DATA.skippedTests || []).length;
+        const v = (DATA.failedToVerify || []).length;
+        $("tabs").innerHTML = `
+          <button type="button" class="tab ${activeTab === "failed" ? "active" : ""}" data-tab="failed">Failed (${f})</button>
+          <button type="button" class="tab ${activeTab === "skipped" ? "active" : ""}" data-tab="skipped">Skipped (${sk})</button>
+          <button type="button" class="tab ${activeTab === "verify" ? "active" : ""}" data-tab="verify">
+            Failed to verify (${v})<span class="info" title="Tests that failed in the latest run and have failed three or more consecutive times.">ⓘ</span>
+          </button>`;
+        $("tabs").querySelectorAll(".tab").forEach((b) => {
+          b.addEventListener("click", () => setTab(b.dataset.tab));
+        });
+      }
+
+      function renderToolbar() {
+        const tb = $("toolbar");
+        tb.classList.remove("hidden");
+        if (activeTab === "skipped") {
+          tb.innerHTML = `
+            <input type="search" id="f-search" placeholder="Search by test ID, name or skip reason…" value="${esc(filters.search)}" />
+            <select id="f-skipcat"><option value="">All categories</option>
+              ${["Missing configuration","Environment limitation","Missing test prerequisites","Intentionally skipped","Unknown"].map(c=>`<option value="${c}">${c}</option>`).join("")}
+            </select>
+            <button type="button" class="link-btn" id="f-clear">Clear filters</button>`;
+        } else {
+          tb.innerHTML = `
+            <input type="search" id="f-search" placeholder="Search by test ID, name or error…" value="${esc(filters.search)}" />
+            <select id="f-err"><option value="">All error types</option>
+              ${["Timeout","Assertion","API error","Navigation","Email delivery","Configuration","Unknown"].map(c=>`<option value="${c}">${c}</option>`).join("")}
+            </select>
+            <select id="f-streak"><option value="">All streaks</option>
+              <option value="1">First failure</option><option value="2">2 consecutive</option>
+              <option value="3">3+ consecutive</option><option value="5">5+ consecutive</option>
+            </select>
+            <select id="f-prev"><option value="">Previous run</option>
+              <option value="failed">Failed previous</option><option value="not">Not failed previous</option>
+            </select>
+            <select id="f-shot"><option value="">Screenshot</option>
+              <option value="yes">Has screenshot</option><option value="no">No screenshot</option>
+            </select>
+            <select id="f-sort">
+              <option value="streak-desc">Highest streak</option>
+              <option value="id">Test case ID</option>
+              <option value="name">Test name</option>
+              <option value="new">Newly failed first</option>
+              <option value="err">Error type</option>
+            </select>
+            <button type="button" class="link-btn" id="f-clear">Clear filters</button>`;
+        }
+        $("f-search")?.addEventListener("input", (e) => {
+          filters.search = e.target.value.toLowerCase();
+          renderTable();
+        });
+        $("f-err")?.addEventListener("change", (e) => {
+          filters.errorCat = e.target.value;
+          renderTable();
+        });
+        $("f-streak")?.addEventListener("change", (e) => {
+          filters.streak = e.target.value;
+          renderTable();
+        });
+        $("f-prev")?.addEventListener("change", (e) => {
+          filters.prev = e.target.value;
+          renderTable();
+        });
+        $("f-shot")?.addEventListener("change", (e) => {
+          filters.shot = e.target.value;
+          renderTable();
+        });
+        $("f-sort")?.addEventListener("change", (e) => {
+          filters.sort = e.target.value;
+          renderTable();
+        });
+        $("f-skipcat")?.addEventListener("change", (e) => {
+          filters.skipCat = e.target.value;
+          renderTable();
+        });
+        $("f-clear")?.addEventListener("click", () => {
+          Object.assign(filters, { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: activeTab === "verify" ? "streak-desc" : filters.sort, skipCat: "" });
+          renderToolbar();
+          renderTable();
+        });
+        const sel = $("f-sort");
+        if (sel) sel.value = filters.sort;
+      }
+
+      function filterFailed(rows) {
+        return rows.filter((t) => {
+          const { category } = classifyError(t.errorMessage);
+          const q = filters.search;
+          if (q && !`${t.testCaseKey} ${t.title} ${t.errorMessage}`.toLowerCase().includes(q)) return false;
+          if (filters.errorCat && category !== filters.errorCat) return false;
+          const st = t.consecutiveFailures ?? 0;
+          if (filters.streak === "1" && st !== 1) return false;
+          if (filters.streak === "2" && st !== 2) return false;
+          if (filters.streak === "3" && st < 3) return false;
+          if (filters.streak === "5" && st < 5) return false;
+          if (filters.prev === "failed" && t.failedInPreviousRun !== true) return false;
+          if (filters.prev === "not" && t.failedInPreviousRun !== false) return false;
+          if (filters.shot === "yes" && !t.screenshotUrl) return false;
+          if (filters.shot === "no" && t.screenshotUrl) return false;
+          return true;
+        });
+      }
+
+      function sortFailed(rows) {
+        const s = filters.sort;
+        const copy = [...rows];
+        copy.sort((a, b) => {
+          if (s === "streak-desc") return (b.consecutiveFailures ?? 0) - (a.consecutiveFailures ?? 0);
+          if (s === "id") return a.testCaseKey.localeCompare(b.testCaseKey);
+          if (s === "name") return displayName(a.title, a.testCaseKey).localeCompare(displayName(b.title, b.testCaseKey));
+          if (s === "new") return (a.failedInPreviousRun === false ? -1 : 1) - (b.failedInPreviousRun === false ? -1 : 1);
+          if (s === "err") return classifyError(a.errorMessage).category.localeCompare(classifyError(b.errorMessage).category);
+          return 0;
+        });
+        return copy;
+      }
+
+      function prevLabel(t) {
+        if (t.failedInPreviousRun === true) return `<span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>`;
+        if (t.failedInPreviousRun === false) return `<span class="badge" style="background:var(--pass-bg);color:var(--pass-fg)">Not failed</span>`;
+        return `<span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">Unknown</span>`;
+      }
+
+      function streakHtml(n) {
+        const c = n >= 3 ? "red" : n === 2 ? "amber" : "";
+        return `<span class="streak-pill ${c}" title="Consecutive failed executions">${n} runs</span>`;
+      }
+
+      function shotCell(url) {
+        if (!url) return '<span style="color:var(--text-muted)">—</span>';
+        const src = assetUrl(url);
+        return `<button type="button" class="thumb-btn" data-shot="${esc(src)}" aria-label="View screenshot"><span class="img-frame"><img src="${esc(src)}" alt="Screenshot thumbnail" loading="lazy" /></span></button>`;
+      }
+
+      function renderTable() {
+        let rows = [];
+        let total = 0;
+        let html = "";
+
+        if (activeTab === "failed") {
+          rows = sortFailed(filterFailed(DATA.failedTests || []));
+          total = (DATA.failedTests || []).length;
+          if (total === 0 && (DATA.currentRun?.stats?.unexpected ?? 0) === 0) {
+            html = emptyHtml("pass", "All executed tests passed", "No failures in this run.");
+          } else if (rows.length === 0) {
+            html = emptyHtml("filter", "No tests match your filters", 'Try adjusting filters or <button type="button" class="link-btn" onclick="clearFilters()">clear filters</button>.');
+          } else {
+            html = `<table class="data"><thead><tr>
+              <th style="width:35%">Test case</th><th style="width:35%">Error summary</th>
+              <th>Previous run</th><th>Streak</th><th>Shot</th><th></th></tr></thead><tbody>
+              ${rows.map((t, i) => failedRow(t, "failed", i)).join("")}
+              </tbody></table>`;
+          }
+        } else if (activeTab === "skipped") {
+          rows = (DATA.skippedTests || []).filter((t) => {
+            const q = filters.search;
+            const cat = classifySkip(t.skipReason);
+            if (filters.skipCat && cat !== filters.skipCat) return false;
+            if (q && !`${t.testCaseKey} ${t.title} ${t.skipReason}`.toLowerCase().includes(q)) return false;
+            return true;
+          });
+          total = (DATA.skippedTests || []).length;
+          if (total === 0) html = emptyHtml("skip", "No skipped tests in this run", "");
+          else if (!rows.length) html = emptyHtml("filter", "No tests match your filters", "");
+          else {
+            html = `<table class="data"><thead><tr>
+              <th>Test case</th><th>Skip reason</th><th>Category</th><th></th>
+              </tr></thead><tbody>${rows.map((t, i) => skippedRow(t, i)).join("")}</tbody></table>`;
+          }
+        } else {
+          rows = sortFailed(filterFailed(DATA.failedToVerify || []));
+          if (activeTab === "verify") filters.sort = filters.sort || "streak-desc";
+          total = (DATA.failedToVerify || []).length;
+          if (total === 0) html = emptyHtml("verify", "No tests require additional verification", "No 3+ consecutive failures in the latest run.");
+          else if (!rows.length) html = emptyHtml("filter", "No tests match your filters", "");
+          else {
+            html = `<p class="metric-hint" style="margin:0 0 12px">Tests that failed in the latest run and have failed three or more consecutive times.</p>
+              <table class="data"><thead><tr>
+              <th>Test case</th><th>Error summary</th><th>Streak</th><th>Shot</th><th></th>
+              </tr></thead><tbody>${rows.map((t, i) => failedRow(t, "verify", i)).join("")}</tbody></table>`;
+          }
+        }
+
+        $("result-count").textContent =
+          rows.length !== total && total > 0 ? `Showing ${rows.length} of ${total} tests` : total ? `${rows.length} test(s)` : "";
+
+        $("table-wrap").innerHTML = html;
+        bindTableInteractions();
+      }
+
+      function emptyHtml(kind, title, sub) {
+        return `<div class="empty-state"><h3>${esc(title)}</h3><p>${sub}</p></div>`;
+      }
+
+      window.clearFilters = () => {
+        Object.assign(filters, { search: "", errorCat: "", streak: "", prev: "", shot: "", skipCat: "" });
+        renderToolbar();
+        renderTable();
+      };
+
+      function tcCell(t) {
+        const key = t.testCaseKey;
+        return `<a class="tc-link" href="${JIRA}${encodeURIComponent(key)}" target="_blank" rel="noopener" data-stop>${esc(key)}</a>
+          <div class="tc-name">${esc(displayName(t.title, key))}</div>`;
+      }
+
+      function failedRow(t, mode, idx) {
+        const { category, summary } = classifyError(t.errorMessage);
+        return `<tr class="data-row" data-idx="${idx}" data-mode="${mode}">
+          <td>${tcCell(t)}</td>
+          <td><span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">${esc(category)}</span>
+            <div class="err-summary">${esc(summary)}</div></td>
+          ${mode === "failed" ? `<td>${prevLabel(t)}</td>` : ""}
+          <td>${streakHtml(t.consecutiveFailures ?? 0)}</td>
+          <td>${shotCell(t.screenshotUrl)}</td>
+          <td class="chev">›</td></tr>`;
+      }
+
+      function skippedRow(t, idx) {
+        const reason = (t.skipReason || "").trim() || "No skip reason provided";
+        const cat = classifySkip(t.skipReason);
+        return `<tr class="data-row" data-mode="skipped" data-idx="${idx}">
+          <td>${tcCell(t)}</td>
+          <td style="color:${reason.startsWith("No skip") ? "var(--text-muted)" : "inherit"}">${esc(reason)}</td>
+          <td><span class="badge" style="background:var(--skip-bg);color:var(--skip-fg)">${esc(cat)}</span></td>
+          <td class="chev">›</td></tr>`;
+      }
+
+      function getRowData(mode, idx) {
+        if (mode === "skipped") return (DATA.skippedTests || [])[idx];
+        if (mode === "verify") return sortFailed(filterFailed(DATA.failedToVerify || []))[idx];
+        return sortFailed(filterFailed(DATA.failedTests || []))[idx];
+      }
+
+      function bindTableInteractions() {
+        document.querySelectorAll(".data-row").forEach((tr) => {
+          tr.addEventListener("click", (e) => {
+            if (e.target.closest("[data-stop]") || e.target.closest(".thumb-btn")) return;
+            openDrawer(tr.dataset.mode || "failed", +tr.dataset.idx);
+          });
+        });
+        document.querySelectorAll(".thumb-btn img").forEach(bindImage);
+        document.querySelectorAll(".thumb-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openModal(btn.dataset.shot);
+          });
+        });
+      }
+
+      function openModal(url) {
+        const src = assetUrl(url) || url;
+        const img = $("modal-img");
+        const cap = $("modal-caption");
+        $("modal-open-tab").href = src;
+        img.classList.add("loading");
+        img.classList.remove("broken");
+        cap.textContent = "Loading screenshot…";
+        img.onload = () => {
+          img.classList.remove("loading");
+          cap.textContent = `Screenshot ${img.naturalWidth}×${img.naturalHeight} — click outside to close`;
+        };
+        img.onerror = () => {
+          img.classList.remove("loading");
+          img.classList.add("broken");
+          cap.textContent =
+            "Could not load image. Use open in new tab or re-import artifact with report/data/.";
+        };
+        img.src = src;
+        bindImage(img);
+        $("modal").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        $("modal").classList.remove("open");
+        document.body.style.overflow = "";
+        const img = $("modal-img");
+        img.onload = null;
+        img.onerror = null;
+        img.removeAttribute("src");
+        img.classList.remove("loading", "broken");
+        $("modal-caption").textContent = "";
+      }
+
+      function openDrawer(mode, idx) {
+        const t = getRowData(mode, idx);
+        if (!t) return;
+        const key = t.testCaseKey;
+        $("drawer-title").innerHTML = `<a class="tc-link" href="${JIRA}${encodeURIComponent(key)}" target="_blank">${esc(key)}</a>`;
+        $("drawer-sub").textContent = displayName(t.title, key);
+        const body = $("drawer-body");
+        const pw = DATA.currentRun?.playwrightReportUrl || "#";
+
+        if (mode === "skipped") {
+          const reason = (t.skipReason || "").trim() || "No skip reason provided";
+          body.innerHTML = section("Overview", `
+            <p><strong>Skip category:</strong> ${esc(classifySkip(t.skipReason))}</p>
+            <p style="color:var(--text-secondary)">${esc(reason)}</p>`) +
+            section("Quick actions", actions(key, pw, null, reason));
+        } else {
+          const { category, summary } = classifyError(t.errorMessage);
+          const hist = t.errorHistory
+            ? t.errorHistory.map((e) => `<li><strong>${esc(formatWhen(e.runAt))}</strong><pre class="log" style="margin-top:6px">${esc(stripAnsi(e.errorMessage || ""))}</pre></li>`).join("")
+            : "";
+          body.innerHTML =
+            section("Overview", `
+              <p><span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
+              ${streakHtml(t.consecutiveFailures ?? 0)} ${prevLabel(t)}</p>
+              <p><strong>Error category:</strong> ${esc(category)} (inferred)</p>
+              <p>${esc(summary)}</p>`) +
+            section("Error details", `<pre class="log" id="drawer-log">${esc(stripAnsi(t.errorMessage || ""))}</pre>
+              <div class="drawer-actions" style="margin-top:8px">
+                <button type="button" class="btn btn-secondary" id="copy-err">Copy error</button>
+              </div>`) +
+            (t.screenshotUrl
+              ? section(
+                  "Screenshot",
+                  `<button type="button" class="thumb-btn" id="drawer-shot" style="width:100%;max-width:420px">
+                    <span class="img-frame" style="display:block;width:100%">
+                      <img src="${esc(assetUrl(t.screenshotUrl))}" style="width:100%;height:auto;display:block" alt="Screenshot" loading="lazy" />
+                    </span></button>`,
+                )
+              : "") +
+            (hist ? section("Failure history (streak)", `<ul style="padding-left:18px;margin:0">${hist}</ul>`) : "") +
+            section("Quick actions", actions(key, pw, t.errorMessage, null));
+          $("copy-err")?.addEventListener("click", () => {
+            navigator.clipboard.writeText(stripAnsi(t.errorMessage || ""));
+            toast("Error copied");
+          });
+          const dimg = $("drawer-shot")?.querySelector("img");
+          bindImage(dimg);
+          $("drawer-shot")?.addEventListener("click", () => openModal(t.screenshotUrl));
+        }
+        $("overlay").classList.add("open");
+        $("drawer").classList.add("open");
+      }
+
+      function section(title, html) {
+        return `<div class="drawer-section"><h4>${esc(title)}</h4>${html}</div>`;
+      }
+
+      function actions(key, pw, err, skip) {
+        return `<div class="drawer-actions">
+          <a class="btn btn-secondary" href="${JIRA}${encodeURIComponent(key)}" target="_blank">Open Jira</a>
+          <a class="btn btn-secondary" href="${pw}" target="_blank">Playwright report</a>
+        </div>`;
+      }
+
+      function closeDrawer() {
+        $("overlay").classList.remove("open");
+        $("drawer").classList.remove("open");
+      }
+
+      function setupClear() {
+        const btn = $("btn-clear");
+        btn.addEventListener("click", async () => {
+          const ok = window.confirm(
+            "Delete all imported runs, history, and report files from this project? This cannot be undone.",
+          );
+          if (!ok) return;
+          btn.disabled = true;
+          try {
+            const res = await fetch("/api/clear", { method: "POST" });
+            const raw = await res.text();
+            let json;
+            try {
+              json = JSON.parse(raw);
+            } catch {
+              throw new Error(
+                "Clear API not reachable. Start the dashboard server: python3 scripts/serve.py — do not open index.html directly.",
+              );
+            }
+            if (!res.ok || !json.ok) throw new Error(json.error || res.statusText);
+            DATA = null;
+            $("header-meta").textContent = "No data — import a report.";
+            $("metrics").innerHTML = "";
+            $("dist-panel").innerHTML = "";
+            $("history-panel").hidden = true;
+            $("tabs").innerHTML = "";
+            $("toolbar").classList.add("hidden");
+            $("result-count").textContent = "";
+            $("pw-link").classList.add("hidden");
+            $("table-wrap").innerHTML = emptyHtml(
+              "err",
+              "No dashboard data",
+              "Import a .gz or .zip artifact from Bitbucket via Import report.",
+            );
+            toast("All data cleared");
+          } catch (e) {
+            toast("Clear failed: " + e.message, false);
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      }
+
+      function setupImport() {
+        const input = $("import-file");
+        const btn = $("btn-import");
+        btn.addEventListener("click", () => input.click());
+        input.addEventListener("change", async () => {
+          const file = input.files?.[0];
+          input.value = "";
+          if (!file) return;
+          btn.disabled = true;
+          $("import-icon").innerHTML = '<span class="spinner"></span>';
+          $("import-label").textContent = "Importing…";
+          try {
+            const fd = new FormData();
+            fd.append("file", file);
+            const res = await fetch("/api/import", { method: "POST", body: fd });
+            const raw = await res.text();
+            let json;
+            try {
+              json = JSON.parse(raw);
+            } catch {
+              throw new Error(
+                "Import API not reachable. Start the dashboard server: cd ~/Dev/reports_skill && python3 scripts/serve.py — do not open index.html directly.",
+              );
+            }
+            if (!res.ok || !json.ok) throw new Error(json.error || res.statusText);
+            await loadData();
+            toast("Report imported successfully");
+          } catch (e) {
+            toast("Import failed: " + e.message, false);
+          } finally {
+            btn.disabled = false;
+            $("import-icon").textContent = "↑";
+            $("import-label").textContent = "Import report";
+          }
+        });
+      }
+
+      async function loadData() {
+        const res = await fetch("dashboard-data.json?" + Date.now());
+        if (!res.ok) {
+          $("table-wrap").innerHTML = emptyHtml("err", "No dashboard data", "Import a .gz artifact via Import report.");
+          return;
+        }
+        DATA = await res.json();
+        renderHeader();
+        renderMetrics();
+        renderDistribution();
+        renderHistory();
+        renderTabs();
+        setTab(activeTab);
+      }
+
+      $("overlay").addEventListener("click", closeDrawer);
+      $("drawer-close").addEventListener("click", closeDrawer);
+      $("modal").addEventListener("click", (e) => {
+        if (e.target === $("modal")) closeModal();
+      });
+      $("modal-inner").addEventListener("click", (e) => e.stopPropagation());
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDrawer();
+          closeModal();
+        }
+      });
+
+      if (window.location.protocol === "file:") {
+        toast("Open http://127.0.0.1:8765/dashboard/ (serve.py) — screenshots won't load from file://", false);
+      }
+      initTheme();
+      setupImport();
+      setupClear();
+      loadData();
+    </script>
+  </body>
+</html>
