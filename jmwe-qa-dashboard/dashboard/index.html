@@ -274,7 +274,7 @@
         border: 1px solid var(--border);
         border-radius: 12px;
         margin-bottom: 24px;
-        overflow: hidden;
+        overflow: visible;
       }
       .history-panel summary {
         padding: 14px 20px;
@@ -289,32 +289,97 @@
       .history-panel summary::-webkit-details-marker {
         display: none;
       }
+      .history-scroll {
+        overflow-x: auto;
+        padding: 96px 20px 20px;
+      }
       .history-bars {
         display: flex;
-        gap: 8px;
+        gap: 12px;
         align-items: flex-end;
-        padding: 0 20px 16px;
-        overflow-x: auto;
-        min-height: 120px;
+        padding: 8px 0 0;
+        min-height: 140px;
       }
       .history-col {
-        flex: 0 0 40px;
+        flex: 0 0 auto;
+        min-width: 52px;
         text-align: center;
         font-size: 10px;
         color: var(--text-muted);
+        position: relative;
       }
       .history-stack {
         display: flex;
         flex-direction: column-reverse;
-        height: 72px;
-        width: 32px;
-        margin: 0 auto 6px;
-        border-radius: 4px;
+        height: 88px;
+        width: 36px;
+        margin: 0 auto 8px;
+        border-radius: 6px;
         overflow: hidden;
         background: var(--bg-elevated);
+        cursor: default;
+        border: 1px solid var(--border);
       }
       .history-stack span {
         width: 100%;
+        min-height: 1px;
+      }
+      .history-label {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        line-height: 1.25;
+        max-width: 72px;
+        margin: 0 auto;
+      }
+      .history-label .history-date {
+        font-weight: 500;
+        color: var(--text-secondary);
+        font-size: 10px;
+      }
+      .history-label .history-time {
+        font-size: 9px;
+        color: var(--text-muted);
+      }
+      .history-float-tip {
+        position: fixed;
+        z-index: 1000;
+        min-width: 160px;
+        max-width: 240px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        text-align: left;
+        font-size: 12px;
+        color: var(--text-primary);
+        line-height: 1.45;
+        pointer-events: none;
+      }
+      .history-float-tip[hidden] {
+        display: none;
+      }
+      .history-float-tip strong {
+        display: block;
+        font-size: 11px;
+        color: var(--text-secondary);
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+      .history-float-tip .hist-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .history-float-tip .hist-pass {
+        color: var(--pass-fg);
+      }
+      .history-float-tip .hist-fail {
+        color: var(--fail-fg);
+      }
+      .history-float-tip .hist-skip {
+        color: var(--skip-fg);
       }
       /* Tabs */
       .tabs {
@@ -344,11 +409,65 @@
         border-bottom-color: var(--link);
         font-weight: 600;
       }
-      .tab .info {
+      .has-tip {
+        position: relative;
         display: inline-flex;
-        margin-left: 4px;
-        opacity: 0.7;
+        align-items: center;
+        justify-content: center;
+      }
+      .tip-bubble {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 10px);
+        transform: translateX(-50%) translateY(4px);
+        z-index: 100;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 120ms, transform 120ms, visibility 120ms;
+        pointer-events: none;
+        min-width: 200px;
+        max-width: min(320px, 70vw);
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 1.45;
+        color: var(--text-primary);
+        text-align: left;
+        white-space: normal;
+      }
+      .tip-bubble::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        border: 6px solid transparent;
+        border-top-color: var(--border);
+      }
+      .has-tip:hover .tip-bubble,
+      .has-tip:focus-visible .tip-bubble {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
+      }
+      .tab .info {
+        margin-left: 6px;
+        opacity: 0.85;
         cursor: help;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        font-size: 12px;
+        line-height: 1;
+        vertical-align: middle;
+      }
+      .tab .info:hover {
+        opacity: 1;
+        background: var(--bg-elevated);
       }
       /* Toolbar */
       .toolbar {
@@ -358,8 +477,7 @@
         align-items: center;
         margin-bottom: 12px;
       }
-      .toolbar input,
-      .toolbar select {
+      .toolbar input {
         height: 36px;
         border-radius: 8px;
         border: 1px solid var(--border);
@@ -368,13 +486,83 @@
         padding: 0 12px;
         font-size: 13px;
         font-family: inherit;
-      }
-      .toolbar input {
         min-width: 240px;
         flex: 1 1 200px;
       }
-      .toolbar select {
-        min-width: 140px;
+      .custsel {
+        position: relative;
+        min-width: 148px;
+      }
+      .custsel-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        height: 36px;
+        padding: 0 10px 0 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-family: inherit;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 120ms, border-color 120ms;
+      }
+      .custsel-btn:hover {
+        background: var(--bg-elevated);
+      }
+      .custsel-btn:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .custsel.open .custsel-btn {
+        border-color: var(--link);
+        background: var(--bg-elevated);
+      }
+      .custsel-chevron {
+        font-size: 11px;
+        color: var(--text-muted);
+        transition: transform 120ms;
+      }
+      .custsel.open .custsel-chevron {
+        transform: rotate(180deg);
+      }
+      .custsel-list {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        z-index: 30;
+        margin: 0;
+        padding: 4px;
+        list-style: none;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+        max-height: 280px;
+        overflow-y: auto;
+      }
+      .custsel-list[hidden] {
+        display: none;
+      }
+      .custsel-list li {
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+        color: var(--text-primary);
+      }
+      .custsel-list li:hover {
+        background: var(--bg-row-hover);
+      }
+      .custsel-list li.selected {
+        background: var(--bg-row-selected);
+        color: var(--link);
+        font-weight: 600;
       }
       .result-count {
         font-size: 12px;
@@ -719,7 +907,9 @@
 
       <details class="history-panel" id="history-panel" hidden>
         <summary>Execution history <span class="metric-hint">last imports</span></summary>
-        <div class="history-bars" id="history-bars"></div>
+        <div class="history-scroll">
+          <div class="history-bars" id="history-bars"></div>
+        </div>
       </details>
 
       <nav class="tabs" id="tabs" aria-label="Results"></nav>
@@ -752,12 +942,16 @@
     </div>
 
     <div class="toast" id="toast" role="status"></div>
+    <div id="history-float-tip" class="history-float-tip" hidden role="tooltip"></div>
 
     <script>
       const JIRA = "https://appfire.atlassian.net/jira/browse/";
+      const VERIFY_TAB_HINT =
+        "Tests that failed in the latest run and have failed three or more consecutive times.";
       let DATA = null;
       let activeTab = localStorage.getItem("jmwe-tab") || "failed";
       const filters = { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: "streak-desc", skipCat: "" };
+      let custselDocBound = false;
 
       const $ = (id) => document.getElementById(id);
 
@@ -804,6 +998,93 @@
         const d = typeof isoOrMs === "number" ? new Date(isoOrMs) : new Date(isoOrMs);
         if (Number.isNaN(d.getTime())) return String(isoOrMs);
         return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+      }
+
+      function formatHistoryStamp(isoOrMs) {
+        if (isoOrMs == null) return { date: "—", time: "" };
+        const d = typeof isoOrMs === "number" ? new Date(isoOrMs) : new Date(isoOrMs);
+        if (Number.isNaN(d.getTime())) return { date: String(isoOrMs), time: "" };
+        return {
+          date: d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
+          time: d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
+        };
+      }
+
+      function effectiveErrorMessage(t) {
+        const direct = (t?.errorMessage || "").trim();
+        if (direct) return t.errorMessage;
+        const hist = t?.errorHistory;
+        if (hist?.length) return hist[0].errorMessage || "";
+        return "";
+      }
+
+      function customSelectHtml(id, options, current) {
+        const cur = options.find((o) => o.value === current) ?? options[0];
+        return `<div class="custsel" data-filter-id="${esc(id)}">
+          <button type="button" class="custsel-btn" aria-haspopup="listbox" aria-expanded="false">
+            <span class="custsel-label">${esc(cur.label)}</span>
+            <span class="custsel-chevron" aria-hidden="true">▾</span>
+          </button>
+          <ul class="custsel-list" role="listbox" hidden>
+            ${options
+              .map(
+                (o) =>
+                  `<li role="option" data-value="${esc(o.value)}" class="${o.value === current ? "selected" : ""}">${esc(o.label)}</li>`,
+              )
+              .join("")}
+          </ul>
+        </div>`;
+      }
+
+      function closeAllCustomSelects() {
+        document.querySelectorAll(".custsel.open").forEach((el) => {
+          el.classList.remove("open");
+          el.querySelector(".custsel-list")?.setAttribute("hidden", "");
+          el.querySelector(".custsel-btn")?.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      function bindCustomSelects(root) {
+        if (!custselDocBound) {
+          custselDocBound = true;
+          document.addEventListener("click", (e) => {
+            if (!e.target.closest(".custsel")) closeAllCustomSelects();
+          });
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeAllCustomSelects();
+          });
+        }
+        root.querySelectorAll(".custsel").forEach((wrap) => {
+          const id = wrap.dataset.filterId;
+          const btn = wrap.querySelector(".custsel-btn");
+          const list = wrap.querySelector(".custsel-list");
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const open = wrap.classList.contains("open");
+            closeAllCustomSelects();
+            if (!open) {
+              wrap.classList.add("open");
+              list.removeAttribute("hidden");
+              btn.setAttribute("aria-expanded", "true");
+            }
+          });
+          list.querySelectorAll("li").forEach((li) => {
+            li.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const val = li.dataset.value ?? "";
+              list.querySelectorAll("li").forEach((x) => x.classList.toggle("selected", x === li));
+              wrap.querySelector(".custsel-label").textContent = li.textContent.trim();
+              closeAllCustomSelects();
+              if (id === "f-err") filters.errorCat = val;
+              else if (id === "f-streak") filters.streak = val;
+              else if (id === "f-prev") filters.prev = val;
+              else if (id === "f-shot") filters.shot = val;
+              else if (id === "f-sort") filters.sort = val || "streak-desc";
+              else if (id === "f-skipcat") filters.skipCat = val;
+              renderTable();
+            });
+          });
+        });
       }
 
       function displayName(title, key) {
@@ -932,7 +1213,7 @@
       function renderHistory() {
         const hist = DATA.runHistory || [];
         const panel = $("history-panel");
-        if (hist.length < 2) {
+        if (!hist.length) {
           panel.hidden = true;
           return;
         }
@@ -944,20 +1225,91 @@
             const f = st.unexpected ?? 0;
             const sk = st.skipped ?? 0;
             const sum = p + f + sk || 1;
-            const hp = (72 * p) / sum;
-            const hf = (72 * f) / sum;
-            const hsk = (72 * sk) / sum;
-            const tip = `Imported ${formatWhen(r.ingestedAt)}\\nPassed ${p}, Failed ${f}, Skipped ${sk}`;
-            return `<div class="history-col" title="${esc(tip)}">
-              <div class="history-stack">
+            const hp = (88 * p) / sum;
+            const hf = (88 * f) / sum;
+            const hsk = (88 * sk) / sum;
+            const stamp = formatHistoryStamp(r.ingestedAt);
+            const imported = formatWhen(r.ingestedAt);
+            return `<div class="history-col" tabindex="0" data-tip-imported="${esc(imported)}" data-tip-pass="${p}" data-tip-fail="${f}" data-tip-skip="${sk}">
+              <div class="history-stack" aria-label="Import ${imported}: ${p} passed, ${f} failed, ${sk} skipped">
                 <span style="height:${hp}px;background:var(--pass-fg)"></span>
                 <span style="height:${hf}px;background:var(--fail-fg)"></span>
                 <span style="height:${hsk}px;background:var(--skip-fg)"></span>
               </div>
-              ${esc((r.id || "").slice(4, 8) || "")}
+              <div class="history-label">
+                <span class="history-date">${esc(stamp.date)}</span>
+                <span class="history-time">${esc(stamp.time)}</span>
+              </div>
             </div>`;
           })
           .join("");
+      }
+
+      let historyTipBound = false;
+      function initHistoryTooltips() {
+        const scroll = document.querySelector(".history-scroll");
+        const tip = $("history-float-tip");
+        if (!scroll || !tip || historyTipBound) return;
+        historyTipBound = true;
+        scroll.addEventListener(
+          "mouseover",
+          (e) => {
+            const col = e.target.closest(".history-col[data-tip-imported]");
+            if (col) showHistoryFloatTip(col, tip);
+          },
+          true,
+        );
+        scroll.addEventListener(
+          "mouseout",
+          (e) => {
+            const col = e.target.closest(".history-col[data-tip-imported]");
+            const related = e.relatedTarget?.closest?.(".history-col[data-tip-imported]");
+            if (col && col !== related) hideHistoryFloatTip();
+          },
+          true,
+        );
+        scroll.addEventListener("focusin", (e) => {
+          const col = e.target.closest(".history-col[data-tip-imported]");
+          if (col) showHistoryFloatTip(col, tip);
+        });
+        scroll.addEventListener("focusout", (e) => {
+          const col = e.target.closest(".history-col[data-tip-imported]");
+          if (col && !col.contains(e.relatedTarget)) hideHistoryFloatTip();
+        });
+        document.addEventListener("scroll", hideHistoryFloatTip, true);
+        window.addEventListener("resize", hideHistoryFloatTip);
+      }
+
+      function showHistoryFloatTip(col, tip) {
+        const imported = col.dataset.tipImported || "";
+        const p = col.dataset.tipPass ?? "0";
+        const f = col.dataset.tipFail ?? "0";
+        const sk = col.dataset.tipSkip ?? "0";
+        tip.innerHTML = `<strong>Imported ${esc(imported)}</strong>
+          <div class="hist-row"><span class="hist-pass">Passed</span><span>${esc(p)}</span></div>
+          <div class="hist-row"><span class="hist-fail">Failed</span><span>${esc(f)}</span></div>
+          <div class="hist-row"><span class="hist-skip">Skipped</span><span>${esc(sk)}</span></div>`;
+        tip.removeAttribute("hidden");
+        tip.style.left = "-9999px";
+        tip.style.top = "0";
+        requestAnimationFrame(() => {
+          const r = col.getBoundingClientRect();
+          const tr = tip.getBoundingClientRect();
+          let left = r.left + r.width / 2 - tr.width / 2;
+          let top = r.top - tr.height - 10;
+          left = Math.max(8, Math.min(left, window.innerWidth - tr.width - 8));
+          if (top < 8) top = r.bottom + 10;
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        });
+      }
+
+      function hideHistoryFloatTip() {
+        const tip = $("history-float-tip");
+        if (!tip) return;
+        tip.hidden = true;
+        tip.style.opacity = "";
+        tip.style.visibility = "";
       }
 
       function setTab(tab) {
@@ -978,10 +1330,13 @@
           <button type="button" class="tab ${activeTab === "failed" ? "active" : ""}" data-tab="failed">Failed (${f})</button>
           <button type="button" class="tab ${activeTab === "skipped" ? "active" : ""}" data-tab="skipped">Skipped (${sk})</button>
           <button type="button" class="tab ${activeTab === "verify" ? "active" : ""}" data-tab="verify">
-            Failed to verify (${v})<span class="info" title="Tests that failed in the latest run and have failed three or more consecutive times.">ⓘ</span>
+            Failed to verify (${v})<span class="info has-tip" tabindex="0" role="img" aria-label="${esc(VERIFY_TAB_HINT)}">ⓘ<span class="tip-bubble" role="tooltip">${esc(VERIFY_TAB_HINT)}</span></span>
           </button>`;
         $("tabs").querySelectorAll(".tab").forEach((b) => {
-          b.addEventListener("click", () => setTab(b.dataset.tab));
+          b.addEventListener("click", (e) => {
+            if (e.target.closest(".info")) return;
+            setTab(b.dataset.tab);
+          });
         });
       }
 
@@ -991,77 +1346,91 @@
         if (activeTab === "skipped") {
           tb.innerHTML = `
             <input type="search" id="f-search" placeholder="Search by test ID, name or skip reason…" value="${esc(filters.search)}" />
-            <select id="f-skipcat"><option value="">All categories</option>
-              ${["Missing configuration","Environment limitation","Missing test prerequisites","Intentionally skipped","Unknown"].map(c=>`<option value="${c}">${c}</option>`).join("")}
-            </select>
+            ${customSelectHtml(
+              "f-skipcat",
+              [
+                { value: "", label: "All categories" },
+                ...["Missing configuration", "Environment limitation", "Missing test prerequisites", "Intentionally skipped", "Unknown"].map(
+                  (c) => ({ value: c, label: c }),
+                ),
+              ],
+              filters.skipCat,
+            )}
             <button type="button" class="link-btn" id="f-clear">Clear filters</button>`;
         } else {
           tb.innerHTML = `
             <input type="search" id="f-search" placeholder="Search by test ID, name or error…" value="${esc(filters.search)}" />
-            <select id="f-err"><option value="">All error types</option>
-              ${["Timeout","Assertion","API error","Navigation","Email delivery","Configuration","Unknown"].map(c=>`<option value="${c}">${c}</option>`).join("")}
-            </select>
-            <select id="f-streak"><option value="">All streaks</option>
-              <option value="1">First failure</option><option value="2">2 consecutive</option>
-              <option value="3">3+ consecutive</option><option value="5">5+ consecutive</option>
-            </select>
-            <select id="f-prev"><option value="">Previous run</option>
-              <option value="failed">Failed previous</option><option value="not">Not failed previous</option>
-            </select>
-            <select id="f-shot"><option value="">Screenshot</option>
-              <option value="yes">Has screenshot</option><option value="no">No screenshot</option>
-            </select>
-            <select id="f-sort">
-              <option value="streak-desc">Highest streak</option>
-              <option value="id">Test case ID</option>
-              <option value="name">Test name</option>
-              <option value="new">Newly failed first</option>
-              <option value="err">Error type</option>
-            </select>
+            ${customSelectHtml(
+              "f-err",
+              [
+                { value: "", label: "All error types" },
+                ...["Timeout", "Assertion", "API error", "Navigation", "Email delivery", "Configuration", "Unknown"].map((c) => ({
+                  value: c,
+                  label: c,
+                })),
+              ],
+              filters.errorCat,
+            )}
+            ${customSelectHtml(
+              "f-streak",
+              [
+                { value: "", label: "All streaks" },
+                { value: "1", label: "First failure" },
+                { value: "2", label: "2 consecutive" },
+                { value: "3", label: "3+ consecutive" },
+                { value: "5", label: "5+ consecutive" },
+              ],
+              filters.streak,
+            )}
+            ${customSelectHtml(
+              "f-prev",
+              [
+                { value: "", label: "Previous run" },
+                { value: "failed", label: "Failed previous" },
+                { value: "not", label: "Not failed previous" },
+              ],
+              filters.prev,
+            )}
+            ${customSelectHtml(
+              "f-shot",
+              [
+                { value: "", label: "Screenshot" },
+                { value: "yes", label: "Has screenshot" },
+                { value: "no", label: "No screenshot" },
+              ],
+              filters.shot,
+            )}
+            ${customSelectHtml(
+              "f-sort",
+              [
+                { value: "streak-desc", label: "Highest streak" },
+                { value: "id", label: "Test case ID" },
+                { value: "name", label: "Test name" },
+                { value: "new", label: "Newly failed first" },
+                { value: "err", label: "Error type" },
+              ],
+              filters.sort,
+            )}
             <button type="button" class="link-btn" id="f-clear">Clear filters</button>`;
         }
         $("f-search")?.addEventListener("input", (e) => {
           filters.search = e.target.value.toLowerCase();
           renderTable();
         });
-        $("f-err")?.addEventListener("change", (e) => {
-          filters.errorCat = e.target.value;
-          renderTable();
-        });
-        $("f-streak")?.addEventListener("change", (e) => {
-          filters.streak = e.target.value;
-          renderTable();
-        });
-        $("f-prev")?.addEventListener("change", (e) => {
-          filters.prev = e.target.value;
-          renderTable();
-        });
-        $("f-shot")?.addEventListener("change", (e) => {
-          filters.shot = e.target.value;
-          renderTable();
-        });
-        $("f-sort")?.addEventListener("change", (e) => {
-          filters.sort = e.target.value;
-          renderTable();
-        });
-        $("f-skipcat")?.addEventListener("change", (e) => {
-          filters.skipCat = e.target.value;
-          renderTable();
-        });
+        bindCustomSelects(tb);
         $("f-clear")?.addEventListener("click", () => {
-          Object.assign(filters, { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: activeTab === "verify" ? "streak-desc" : filters.sort, skipCat: "" });
+          Object.assign(filters, { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: "streak-desc", skipCat: "" });
           renderToolbar();
           renderTable();
         });
-        const sel = $("f-sort");
-        if (sel) sel.value = filters.sort;
       }
 
       function filterFailed(rows) {
         return rows.filter((t) => {
-          const { category } = classifyError(t.errorMessage);
+          const errMsg = effectiveErrorMessage(t);
+          const { category } = classifyError(errMsg);
           const q = filters.search;
-          if (q && !`${t.testCaseKey} ${t.title} ${t.errorMessage}`.toLowerCase().includes(q)) return false;
+          if (q && !`${t.testCaseKey} ${t.title} ${errMsg}`.toLowerCase().includes(q)) return false;
           if (filters.errorCat && category !== filters.errorCat) return false;
           const st = t.consecutiveFailures ?? 0;
           if (filters.streak === "1" && st !== 1) return false;
@@ -1084,7 +1453,10 @@
           if (s === "id") return a.testCaseKey.localeCompare(b.testCaseKey);
           if (s === "name") return displayName(a.title, a.testCaseKey).localeCompare(displayName(b.title, b.testCaseKey));
           if (s === "new") return (a.failedInPreviousRun === false ? -1 : 1) - (b.failedInPreviousRun === false ? -1 : 1);
-          if (s === "err") return classifyError(a.errorMessage).category.localeCompare(classifyError(b.errorMessage).category);
+          if (s === "err")
+            return classifyError(effectiveErrorMessage(a)).category.localeCompare(
+              classifyError(effectiveErrorMessage(b)).category,
+            );
           return 0;
         });
         return copy;
@@ -1094,6 +1466,15 @@
         if (t.failedInPreviousRun === true) return `<span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>`;
         if (t.failedInPreviousRun === false) return `<span class="badge" style="background:var(--pass-bg);color:var(--pass-fg)">Not failed</span>`;
         return `<span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">Unknown</span>`;
+      }
+
+      function prevRunDrawerLine(t) {
+        if (t.failedInPreviousRun === true)
+          return `<span style="color:var(--text-secondary)">Previous import: also failed</span>`;
+        if (t.failedInPreviousRun === false)
+          return `<span class="badge" style="background:var(--pass-bg);color:var(--pass-fg)">New failure</span>
+            <span style="color:var(--text-secondary);margin-left:6px">Passed in previous import</span>`;
+        return `<span style="color:var(--text-muted)">Previous import: unknown</span>`;
       }
 
       function streakHtml(n) {
@@ -1149,8 +1530,7 @@
           if (total === 0) html = emptyHtml("verify", "No tests require additional verification", "No 3+ consecutive failures in the latest run.");
           else if (!rows.length) html = emptyHtml("filter", "No tests match your filters", "");
           else {
-            html = `<p class="metric-hint" style="margin:0 0 12px">Tests that failed in the latest run and have failed three or more consecutive times.</p>
-              <table class="data"><thead><tr>
+            html = `<table class="data"><thead><tr>
               <th>Test case</th><th>Error summary</th><th>Streak</th><th>Shot</th><th></th>
               </tr></thead><tbody>${rows.map((t, i) => failedRow(t, "verify", i)).join("")}</tbody></table>`;
           }
@@ -1180,7 +1560,8 @@
       }
 
       function failedRow(t, mode, idx) {
-        const { category, summary } = classifyError(t.errorMessage);
+        const errMsg = effectiveErrorMessage(t);
+        const { category, summary } = classifyError(errMsg);
         return `<tr class="data-row" data-idx="${idx}" data-mode="${mode}">
           <td>${tcCell(t)}</td>
           <td><span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">${esc(category)}</span>
@@ -1274,20 +1655,29 @@
             <p style="color:var(--text-secondary)">${esc(reason)}</p>`) +
             section("Quick actions", actions(key, pw, null, reason));
         } else {
-          const { category, summary } = classifyError(t.errorMessage);
+          const errMsg = effectiveErrorMessage(t);
+          const { category, summary } = classifyError(errMsg);
           const hist = t.errorHistory
             ? t.errorHistory.map((e) => `<li><strong>${esc(formatWhen(e.runAt))}</strong><pre class="log" style="margin-top:6px">${esc(stripAnsi(e.errorMessage || ""))}</pre></li>`).join("")
             : "";
-          body.innerHTML =
-            section("Overview", `
-              <p><span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
-              ${streakHtml(t.consecutiveFailures ?? 0)} ${prevLabel(t)}</p>
+          const verify = mode === "verify";
+          const overviewHtml = verify
+            ? `<p><span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
+              ${streakHtml(t.consecutiveFailures ?? 0)}</p>
+              <p><strong>Error summary:</strong> ${esc(summary)}</p>`
+            : `<p><span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
+              ${streakHtml(t.consecutiveFailures ?? 0)}</p>
+              <p>${prevRunDrawerLine(t)}</p>
               <p><strong>Error category:</strong> ${esc(category)} (inferred)</p>
-              <p>${esc(summary)}</p>`) +
-            section("Error details", `<pre class="log" id="drawer-log">${esc(stripAnsi(t.errorMessage || ""))}</pre>
+              <p>${esc(summary)}</p>`;
+          body.innerHTML =
+            section("Overview", overviewHtml) +
+            (verify
+              ? ""
+              : section("Error details", `<pre class="log" id="drawer-log">${esc(stripAnsi(errMsg || ""))}</pre>
               <div class="drawer-actions" style="margin-top:8px">
                 <button type="button" class="btn btn-secondary" id="copy-err">Copy error</button>
-              </div>`) +
+              </div>`)) +
             (t.screenshotUrl
               ? section(
                   "Screenshot",
@@ -1298,11 +1688,13 @@
                 )
               : "") +
             (hist ? section("Failure history (streak)", `<ul style="padding-left:18px;margin:0">${hist}</ul>`) : "") +
-            section("Quick actions", actions(key, pw, t.errorMessage, null));
-          $("copy-err")?.addEventListener("click", () => {
-            navigator.clipboard.writeText(stripAnsi(t.errorMessage || ""));
-            toast("Error copied");
-          });
+            section("Quick actions", actions(key, pw, errMsg, null));
+          if (!verify) {
+            $("copy-err")?.addEventListener("click", () => {
+              navigator.clipboard.writeText(stripAnsi(errMsg || ""));
+              toast("Error copied");
+            });
+          }
           const dimg = $("drawer-shot")?.querySelector("img");
           bindImage(dimg);
           $("drawer-shot")?.addEventListener("click", () => openModal(t.screenshotUrl));
@@ -1439,6 +1831,7 @@
         toast("Open http://127.0.0.1:8765/dashboard/ (serve.py) — screenshots won't load from file://", false);
       }
       initTheme();
+      initHistoryTooltips();
       setupImport();
       setupClear();
       loadData();
