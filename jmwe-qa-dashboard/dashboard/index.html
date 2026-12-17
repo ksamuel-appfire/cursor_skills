@@ -291,14 +291,14 @@
       }
       .history-scroll {
         overflow-x: auto;
-        padding: 96px 20px 20px;
+        padding: 12px 20px 16px;
       }
       .history-bars {
         display: flex;
         gap: 12px;
         align-items: flex-end;
-        padding: 8px 0 0;
-        min-height: 140px;
+        padding: 4px 0 0;
+        min-height: 118px;
       }
       .history-col {
         flex: 0 0 auto;
@@ -739,6 +739,41 @@
         text-transform: uppercase;
         letter-spacing: 0.04em;
         color: var(--text-muted);
+      }
+      .drawer-status-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 14px;
+      }
+      .drawer-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .drawer-meta-row {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+      .drawer-meta-row .badge {
+        width: auto;
+        max-width: 100%;
+      }
+      .drawer-field-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+      }
+      .drawer-summary-text {
+        margin: 0;
+        font-size: 14px;
+        color: var(--text-primary);
+        line-height: 1.45;
       }
       pre.log {
         margin: 0;
@@ -1468,13 +1503,51 @@
         return `<span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">Unknown</span>`;
       }
 
-      function prevRunDrawerLine(t) {
+      function errorCategoryBadge(category) {
+        const c = category || "Unknown";
+        return `<span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">${esc(c)}</span>`;
+      }
+
+      function skipCategoryBadge(category) {
+        const c = category || "Unknown";
+        return `<span class="badge" style="background:var(--skip-bg);color:var(--skip-fg)">${esc(c)}</span>`;
+      }
+
+      function prevRunDrawerBadge(t) {
         if (t.failedInPreviousRun === true)
-          return `<span style="color:var(--text-secondary)">Previous import: also failed</span>`;
+          return `<span class="badge" style="background:var(--neutral-bg);color:var(--fail-fg)">Previous failed</span>`;
         if (t.failedInPreviousRun === false)
-          return `<span class="badge" style="background:var(--pass-bg);color:var(--pass-fg)">New failure</span>
-            <span style="color:var(--text-secondary);margin-left:6px">Passed in previous import</span>`;
-        return `<span style="color:var(--text-muted)">Previous import: unknown</span>`;
+          return `<span class="badge" style="background:var(--pass-bg);color:var(--pass-fg)">New failure</span>`;
+        return `<span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">Previous unknown</span>`;
+      }
+
+      function drawerOverviewMeta(category, summary, { showCategory = true } = {}) {
+        const rows = [];
+        if (showCategory) {
+          rows.push(`<div class="drawer-meta-row">
+            <span class="drawer-field-label">Error category</span>
+            ${errorCategoryBadge(category)}
+          </div>`);
+        }
+        rows.push(`<div class="drawer-meta-row">
+          <span class="drawer-field-label">Error summary</span>
+          <p class="drawer-summary-text">${esc(summary)}</p>
+        </div>`);
+        return `<div class="drawer-meta">${rows.join("")}</div>`;
+      }
+
+      function drawerSkippedMeta(category, reason) {
+        const muted = reason.startsWith("No skip");
+        return `<div class="drawer-meta">
+          <div class="drawer-meta-row">
+            <span class="drawer-field-label">Skip category</span>
+            ${skipCategoryBadge(category)}
+          </div>
+          <div class="drawer-meta-row">
+            <span class="drawer-field-label">Skip reason</span>
+            <p class="drawer-summary-text" style="color:${muted ? "var(--text-muted)" : "var(--text-primary)"}">${esc(reason)}</p>
+          </div>
+        </div>`;
       }
 
       function streakHtml(n) {
@@ -1650,10 +1723,15 @@
 
         if (mode === "skipped") {
           const reason = (t.skipReason || "").trim() || "No skip reason provided";
-          body.innerHTML = section("Overview", `
-            <p><strong>Skip category:</strong> ${esc(classifySkip(t.skipReason))}</p>
-            <p style="color:var(--text-secondary)">${esc(reason)}</p>`) +
-            section("Quick actions", actions(key, pw, null, reason));
+          const skipCat = classifySkip(t.skipReason);
+          body.innerHTML =
+            section(
+              "Overview",
+              `<p class="drawer-status-row">
+                <span class="badge" style="background:var(--skip-bg);color:var(--skip-fg)">Skipped</span>
+              </p>
+              ${drawerSkippedMeta(skipCat, reason)}`,
+            ) + section("Quick actions", actions(key, pw, null, reason));
         } else {
           const errMsg = effectiveErrorMessage(t);
           const { category, summary } = classifyError(errMsg);
@@ -1662,14 +1740,17 @@
             : "";
           const verify = mode === "verify";
           const overviewHtml = verify
-            ? `<p><span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
-              ${streakHtml(t.consecutiveFailures ?? 0)}</p>
-              <p><strong>Error summary:</strong> ${esc(summary)}</p>`
-            : `<p><span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
-              ${streakHtml(t.consecutiveFailures ?? 0)}</p>
-              <p>${prevRunDrawerLine(t)}</p>
-              <p><strong>Error category:</strong> ${esc(category)} (inferred)</p>
-              <p>${esc(summary)}</p>`;
+            ? `<p class="drawer-status-row">
+              <span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
+              ${streakHtml(t.consecutiveFailures ?? 0)}
+            </p>
+            ${drawerOverviewMeta(category, summary)}`
+            : `<p class="drawer-status-row">
+              <span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
+              ${streakHtml(t.consecutiveFailures ?? 0)}
+              ${prevRunDrawerBadge(t)}
+            </p>
+            ${drawerOverviewMeta(category, summary)}`;
           body.innerHTML =
             section("Overview", overviewHtml) +
             (verify
