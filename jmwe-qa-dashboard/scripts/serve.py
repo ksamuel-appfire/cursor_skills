@@ -18,6 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
+from env_util import load_dotenv  # noqa: E402
+
+load_dotenv(ROOT / ".env")
+
 PORT = 8765
 MAX_UPLOAD_BYTES = 512 * 1024 * 1024  # 512 MiB
 _import_lock = threading.Lock()
@@ -51,6 +55,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
+        if path == "/api/refresh-jira":
+            if not _import_lock.acquire(blocking=False):
+                self._send_json(409, {"ok": False, "error": "Import or clear already in progress"})
+                return
+            try:
+                from jira_fix import refresh_dashboard_jira_fix
+
+                meta = refresh_dashboard_jira_fix()
+                self._send_json(200, {"ok": True, "jiraFixMeta": meta})
+            except Exception as exc:
+                traceback.print_exc()
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            finally:
+                _import_lock.release()
+            return
+
         if path == "/api/clear":
             if not _import_lock.acquire(blocking=False):
                 self._send_json(409, {"ok": False, "error": "Import or clear already in progress"})

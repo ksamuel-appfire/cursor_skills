@@ -13,7 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from env_util import load_dotenv  # noqa: E402
+from jira_fix import _merge_jira_meta, enrich_rows_jira_fix  # noqa: E402
 from playwright_report import TCK_RE, parse_index_html  # noqa: E402
+
+load_dotenv(ROOT / ".env")
 
 DATA_DIR = ROOT / "data"
 RUNS_DIR = DATA_DIR / "runs"
@@ -246,7 +250,7 @@ def ingest(report_dir: Path, label: str) -> Path:
             }
             for st in parsed.skipped
         ],
-        "failedToVerify": _build_failed_to_verify(runs, min_streak=3),
+        "failedToVerify": [],
         "runHistory": [
             {
                 "id": r["id"],
@@ -258,6 +262,14 @@ def ingest(report_dir: Path, label: str) -> Path:
             for r in runs[-14:]
         ],
     }
+
+    verify_rows = _build_failed_to_verify(runs, min_streak=3)
+    verify_rows, jira_meta_v = enrich_rows_jira_fix(verify_rows)
+    dashboard["failedToVerify"] = verify_rows
+    skipped_list = dashboard["skippedTests"]
+    skipped_list, jira_meta_s = enrich_rows_jira_fix(skipped_list)
+    dashboard["skippedTests"] = skipped_list
+    dashboard["jiraFixMeta"] = _merge_jira_meta([jira_meta_v, jira_meta_s])
 
     DASHBOARD_DATA.parent.mkdir(parents=True, exist_ok=True)
     DASHBOARD_DATA.write_text(json.dumps(dashboard, indent=2), encoding="utf-8")

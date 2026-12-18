@@ -1,52 +1,119 @@
-# JMWE nightly QA dashboard
+# JMWE automated test dashboard
 
-Local E2E test monitoring based on the **Playwright HTML** report (`index.html` + `data/` folder).
+A **local web page** that shows JMWE nightly test results: what failed, what was skipped, screenshots, and how many times in a row a test has failed.
 
-## Quick start
+It does **not** replace Jira or Playwright — it organizes what is already in the pipeline report.
 
-```bash
-cd ~/Dev/reports_skill
+---
 
-# 1) Import a fresh report (full report directory from the CI artifact)
-python3 scripts/ingest.py \
-  --report-dir "/Users/.../JMWE/dist/report" \
-  --label "local-run"
+## Everyday use
 
-# 2) Open the dashboard (serves dashboard + run assets)
-python3 scripts/serve.py
-# → http://127.0.0.1:8765/dashboard/
-```
+1. **Start the server** (leave this terminal open):
 
-## Import from Bitbucket (ZIP / GZ)
+   ```bash
+   cd ~/Dev/cursor_skills/jmwe-qa-dashboard
+   python3 scripts/serve.py
+   ```
 
-1. In Bitbucket UI: **connect-jmwe → Pipelines** → pick a run → **Artifacts** → download.
-2. `python3 scripts/serve.py` → **Import report** → select that file.
+2. Open in your browser: **http://127.0.0.1:8765/dashboard/**
 
-Supported formats: **`.gz`** (common Bitbucket UI download), `.tar.gz`, `.zip`.
+3. Click **Import report** and choose the file from Bitbucket (usually a `.gz` or `.zip` pipeline artifact).
 
-Expected layout inside: `qa-coe-e2e/JMWE/dist/report/` or a packed `report/` folder.
+You will see the latest import.
 
-CLI: `python3 scripts/import_zip.py path/to/artifact.gz`
+> **Important:** Do not open `index.html` from disk (`file://`). Always use `serve.py`, otherwise screenshots may not load.
 
-API reference: [Bitbucket Pipelines REST](https://developer.atlassian.com/cloud/bitbucket/rest/api-group-pipelines/#api-repositories-workspace-repo-slug-pipelines-get).
+---
 
-## Layout
+## Where to get the import file
 
-| Path | Description |
-|------|-------------|
-| `scripts/playwright_report.py` | Parser `index.html` → JSON |
-| `scripts/ingest.py` | Import run + history + `dashboard/dashboard-data.json` |
-| `scripts/fetch_bitbucket.py` | Download artifact from latest matching pipeline |
-| `scripts/serve.py` | HTTP + `/api/import`, `/api/clear`, `/api/status` |
-| `scripts/refresh.py` | Bitbucket fetch + ingest (CLI / automation) |
-| `dashboard/` | Static UI |
-| `data/runs/` | Run archive (copied report + metadata) |
-| `data/history.json` | Per-`QAJMWEJCQ-*` result history (local, not committed) |
+1. Bitbucket → **connect-jmwe** → **Pipelines**.
+2. Pick a run (e.g. nightly) → **Artifacts** → download the archive.
+3. In the dashboard: **Import report** → select that file.
 
-## Cursor skill
+Supported formats: `.gz`, `.zip`, `.tar.gz`.
 
-See `SKILL.md` — tells the agent when to import reports and refresh the dashboard.
+---
 
-## Environment
+## What the tabs mean
 
-Copy `.env.example` to `.env` for optional Bitbucket refresh (`scripts/refresh.py` / fetch). Never commit `.env`.
+| Tab | What you see |
+|-----|----------------|
+| **Failed** | Tests that **did not pass** in the last import |
+| **Skipped** | Tests **skipped** in the last import |
+| **Failed to verify** | Tests that failed **and** have **3 or more** failures in a row — needs attention |
+
+Click a row to open the side panel: error details, history, links to Jira and Playwright.
+
+---
+
+## How data updates
+
+| What changed | What to do |
+|--------------|------------|
+| **New pipeline / new night** | **Import report**, then reload the page if needed (import via the UI reloads data automatically). |
+| **Only Jira changed** (new link, task closed, etc.) | Click **Sync data from Jira** in the top bar (server must be running). Tests are **not** re-imported. |
+| **Nothing** | The screen shows the last saved local data. |
+
+**Sync data from Jira** does not download a new test report. **Import report** does not re-query Jira unless you also sync (Jira is updated on import when `.env` is set).
+
+---
+
+## “Jira ticket for fix” column
+
+On **Failed to verify** and **Skipped**.
+
+**Counts as “has a ticket”:** In Jira (project **QAJMWEJCQ**) there is an **open** task linked to the test with **Fixed By** (“is a fix for”), and the task status is **not** **Done** or **Canceled**.
+
+| In the table | Meaning |
+|--------------|---------|
+| **Blue link** (e.g. `QAJMWEJCQ-973`) | Open fix task exists — opens Jira |
+| **Red No** | No matching open task, or Jira is not configured |
+
+The **ⓘ** icon next to the column title explains the same in one sentence.
+
+In the side panel:
+
+- **Open TC in Jira** — the **test** issue,
+- **Open Jira ticket for fix** — only when an open fix task exists,
+- **Playwright report** — HTML report from this import.
+
+The dashboard **only reads** Jira. It does **not** create or edit issues.
+
+### One-time Jira setup (for the column)
+
+You need an Atlassian account that can **read** issues in **QAJMWEJCQ**. Use a normal **Atlassian API token** — **not** a Forge token.
+
+1. Copy `.env.example` to `.env` in this folder.
+2. Set:
+   - `JIRA_EMAIL` — your Atlassian email,
+   - `JIRA_API_TOKEN` — from [Create API token](https://id.atlassian.com/manage-profile/security/api-tokens).
+3. Refresh Jira data:
+   - Click **Sync data from Jira** in the dashboard, **or**
+   - Run `python3 scripts/jira_fix.py` in the terminal.
+
+Do **not** commit `.env` — it contains a secret token.
+
+---
+
+## Command reference (technical)
+
+| Goal | Command |
+|------|---------|
+| Server + UI | `python3 scripts/serve.py` |
+| Import from a report folder | `python3 scripts/ingest.py --report-dir "…/dist/report" --label "description"` |
+| Refresh Jira column only | `python3 scripts/jira_fix.py` or **Sync data from Jira** |
+| Clear local data | **Clear all data** in the UI |
+
+---
+
+## Folders on disk
+
+| Path | Purpose |
+|------|---------|
+| `dashboard/` | Web UI |
+| `data/runs/` | Archived imported reports |
+| `data/history.json` | Local test history (do not commit) |
+| `scripts/` | Import, server, Jira sync |
+
+For the Cursor agent, see **`SKILL.md`** in this folder.

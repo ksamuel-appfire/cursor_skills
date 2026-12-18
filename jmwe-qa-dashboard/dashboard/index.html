@@ -360,6 +360,9 @@
       .history-float-tip[hidden] {
         display: none;
       }
+      #col-float-tip {
+        max-width: min(320px, 70vw);
+      }
       .history-float-tip strong {
         display: block;
         font-size: 11px;
@@ -454,7 +457,11 @@
         visibility: visible;
         transform: translateX(-50%) translateY(0);
       }
-      .tab .info {
+      .tab .info,
+      .info-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         margin-left: 6px;
         opacity: 0.85;
         cursor: help;
@@ -464,8 +471,10 @@
         font-size: 12px;
         line-height: 1;
         vertical-align: middle;
+        font-weight: 400;
       }
-      .tab .info:hover {
+      .tab .info:hover,
+      .info-icon:hover {
         opacity: 1;
         background: var(--bg-elevated);
       }
@@ -929,6 +938,10 @@
             <span id="import-label">Import report</span>
           </button>
           <a class="btn btn-secondary" id="pw-link" href="#" target="_blank" rel="noopener">Playwright report ↗</a>
+          <button type="button" class="btn btn-secondary" id="btn-jira-sync" aria-label="Sync Jira fix ticket column" title="Refresh Jira ticket for fix (read-only)">
+            <span id="jira-sync-icon">↻</span>
+            <span id="jira-sync-label">Sync data from Jira</span>
+          </button>
           <button type="button" class="btn btn-danger" id="btn-clear" aria-label="Clear all imported data">
             Clear all data
           </button>
@@ -978,11 +991,14 @@
 
     <div class="toast" id="toast" role="status"></div>
     <div id="history-float-tip" class="history-float-tip" hidden role="tooltip"></div>
+    <div id="col-float-tip" class="history-float-tip" hidden role="tooltip"></div>
 
     <script>
       const JIRA = "https://appfire.atlassian.net/jira/browse/";
       const VERIFY_TAB_HINT =
         "Tests that failed in the latest run and have failed three or more consecutive times.";
+      const JIRA_FIX_COL_HINT =
+        "Shows an open QAJMWEJCQ task linked to this test with Fixed By (is a fix for). Status must not be Done or Canceled.";
       let DATA = null;
       let activeTab = localStorage.getItem("jmwe-tab") || "failed";
       const filters = { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: "streak-desc", skipCat: "" };
@@ -1561,6 +1577,76 @@
         return `<button type="button" class="thumb-btn" data-shot="${esc(src)}" aria-label="View screenshot"><span class="img-frame"><img src="${esc(src)}" alt="Screenshot thumbnail" loading="lazy" /></span></button>`;
       }
 
+      function jiraFixColHeader() {
+        return `Jira ticket for fix <span class="info-icon jira-col-tip" tabindex="0" role="img" aria-label="${esc(JIRA_FIX_COL_HINT)}" data-tip="${esc(JIRA_FIX_COL_HINT)}">ⓘ</span>`;
+      }
+
+      function showColFloatTip(anchor) {
+        const tip = $("col-float-tip");
+        const text = anchor.dataset.tip || JIRA_FIX_COL_HINT;
+        if (!tip || !text) return;
+        tip.textContent = text;
+        tip.removeAttribute("hidden");
+        tip.style.left = "-9999px";
+        tip.style.top = "0";
+        requestAnimationFrame(() => {
+          const r = anchor.getBoundingClientRect();
+          const tr = tip.getBoundingClientRect();
+          let left = r.left + r.width / 2 - tr.width / 2;
+          let top = r.bottom + 10;
+          left = Math.max(8, Math.min(left, window.innerWidth - tr.width - 8));
+          if (top + tr.height > window.innerHeight - 8) top = r.top - tr.height - 10;
+          tip.style.left = `${left}px`;
+          tip.style.top = `${top}px`;
+        });
+      }
+
+      function hideColFloatTip() {
+        const tip = $("col-float-tip");
+        if (!tip) return;
+        tip.setAttribute("hidden", "");
+        tip.style.left = "";
+        tip.style.top = "";
+      }
+
+      function bindJiraColHeaderTips() {
+        document.querySelectorAll(".jira-col-tip").forEach((el) => {
+          el.addEventListener("mouseenter", () => showColFloatTip(el));
+          el.addEventListener("focus", () => showColFloatTip(el));
+          el.addEventListener("mouseleave", hideColFloatTip);
+          el.addEventListener("blur", hideColFloatTip);
+        });
+      }
+
+      function jiraFixCell(t) {
+        const jf = t.jiraFix || {};
+        const hint =
+          jf.configured === false
+            ? DATA?.jiraFixMeta?.message || "Jira not configured — set JIRA_EMAIL and JIRA_API_TOKEN in .env"
+            : jf.hasOpenFixTask
+              ? `Open fix task ${jf.fixTaskKey}`
+              : "No open QAJMWEJCQ task linked with is a fix for";
+        if (jf.hasOpenFixTask && jf.fixTaskKey) {
+          const href = jf.fixTaskUrl || `${JIRA}${encodeURIComponent(jf.fixTaskKey)}`;
+          return `<div class="jira-fix-cell" title="${esc(hint)}">
+            <a class="tc-link" href="${esc(href)}" target="_blank" rel="noopener" data-stop>${esc(jf.fixTaskKey)}</a>
+          </div>`;
+        }
+        return `<div class="jira-fix-cell" title="${esc(hint)}">
+          <span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">No</span>
+        </div>`;
+      }
+
+      function filterSkippedRows() {
+        return (DATA.skippedTests || []).filter((t) => {
+          const q = filters.search;
+          const cat = classifySkip(t.skipReason);
+          if (filters.skipCat && cat !== filters.skipCat) return false;
+          if (q && !`${t.testCaseKey} ${t.title} ${t.skipReason}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+      }
+
       function renderTable() {
         let rows = [];
         let total = 0;
@@ -1581,19 +1667,13 @@
               </tbody></table>`;
           }
         } else if (activeTab === "skipped") {
-          rows = (DATA.skippedTests || []).filter((t) => {
-            const q = filters.search;
-            const cat = classifySkip(t.skipReason);
-            if (filters.skipCat && cat !== filters.skipCat) return false;
-            if (q && !`${t.testCaseKey} ${t.title} ${t.skipReason}`.toLowerCase().includes(q)) return false;
-            return true;
-          });
+          rows = filterSkippedRows();
           total = (DATA.skippedTests || []).length;
           if (total === 0) html = emptyHtml("skip", "No skipped tests in this run", "");
           else if (!rows.length) html = emptyHtml("filter", "No tests match your filters", "");
           else {
             html = `<table class="data"><thead><tr>
-              <th>Test case</th><th>Skip reason</th><th>Category</th><th></th>
+              <th>Test case</th><th>Skip reason</th><th>Category</th><th>${jiraFixColHeader()}</th><th></th>
               </tr></thead><tbody>${rows.map((t, i) => skippedRow(t, i)).join("")}</tbody></table>`;
           }
         } else {
@@ -1604,7 +1684,7 @@
           else if (!rows.length) html = emptyHtml("filter", "No tests match your filters", "");
           else {
             html = `<table class="data"><thead><tr>
-              <th>Test case</th><th>Error summary</th><th>Streak</th><th>Shot</th><th></th>
+              <th>Test case</th><th>Error summary</th><th>Streak</th><th>${jiraFixColHeader()}</th><th>Shot</th><th></th>
               </tr></thead><tbody>${rows.map((t, i) => failedRow(t, "verify", i)).join("")}</tbody></table>`;
           }
         }
@@ -1614,6 +1694,7 @@
 
         $("table-wrap").innerHTML = html;
         bindTableInteractions();
+        bindJiraColHeaderTips();
       }
 
       function emptyHtml(kind, title, sub) {
@@ -1641,6 +1722,7 @@
             <div class="err-summary">${esc(summary)}</div></td>
           ${mode === "failed" ? `<td>${prevLabel(t)}</td>` : ""}
           <td>${streakHtml(t.consecutiveFailures ?? 0)}</td>
+          ${mode === "verify" ? `<td>${jiraFixCell(t)}</td>` : ""}
           <td>${shotCell(t.screenshotUrl)}</td>
           <td class="chev">›</td></tr>`;
       }
@@ -1652,11 +1734,12 @@
           <td>${tcCell(t)}</td>
           <td style="color:${reason.startsWith("No skip") ? "var(--text-muted)" : "inherit"}">${esc(reason)}</td>
           <td><span class="badge" style="background:var(--skip-bg);color:var(--skip-fg)">${esc(cat)}</span></td>
+          <td>${jiraFixCell(t)}</td>
           <td class="chev">›</td></tr>`;
       }
 
       function getRowData(mode, idx) {
-        if (mode === "skipped") return (DATA.skippedTests || [])[idx];
+        if (mode === "skipped") return filterSkippedRows()[idx];
         if (mode === "verify") return sortFailed(filterFailed(DATA.failedToVerify || []))[idx];
         return sortFailed(filterFailed(DATA.failedTests || []))[idx];
       }
@@ -1731,7 +1814,7 @@
                 <span class="badge" style="background:var(--skip-bg);color:var(--skip-fg)">Skipped</span>
               </p>
               ${drawerSkippedMeta(skipCat, reason)}`,
-            ) + section("Quick actions", actions(key, pw, null, reason));
+            ) + section("Quick actions", quickActions(key, pw, t.jiraFix));
         } else {
           const errMsg = effectiveErrorMessage(t);
           const { category, summary } = classifyError(errMsg);
@@ -1769,7 +1852,7 @@
                 )
               : "") +
             (hist ? section("Failure history (streak)", `<ul style="padding-left:18px;margin:0">${hist}</ul>`) : "") +
-            section("Quick actions", actions(key, pw, errMsg, null));
+            section("Quick actions", quickActions(key, pw, t.jiraFix));
           if (!verify) {
             $("copy-err")?.addEventListener("click", () => {
               navigator.clipboard.writeText(stripAnsi(errMsg || ""));
@@ -1788,10 +1871,16 @@
         return `<div class="drawer-section"><h4>${esc(title)}</h4>${html}</div>`;
       }
 
-      function actions(key, pw, err, skip) {
+      function quickActions(testCaseKey, pw, jiraFix) {
+        const jf = jiraFix || {};
+        const fixBtn =
+          jf.hasOpenFixTask && jf.fixTaskKey
+            ? `<a class="btn btn-secondary" href="${esc(jf.fixTaskUrl || JIRA + encodeURIComponent(jf.fixTaskKey))}" target="_blank" rel="noopener">Open Jira ticket for fix</a>`
+            : "";
         return `<div class="drawer-actions">
-          <a class="btn btn-secondary" href="${JIRA}${encodeURIComponent(key)}" target="_blank">Open Jira</a>
-          <a class="btn btn-secondary" href="${pw}" target="_blank">Playwright report</a>
+          <a class="btn btn-secondary" href="${JIRA}${encodeURIComponent(testCaseKey)}" target="_blank" rel="noopener">Open TC in Jira</a>
+          ${fixBtn}
+          <a class="btn btn-secondary" href="${pw}" target="_blank" rel="noopener">Playwright report</a>
         </div>`;
       }
 
@@ -1880,6 +1969,42 @@
         });
       }
 
+      function setupJiraSync() {
+        const btn = $("btn-jira-sync");
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          $("jira-sync-icon").innerHTML = '<span class="spinner"></span>';
+          $("jira-sync-label").textContent = "Syncing…";
+          try {
+            const res = await fetch("/api/refresh-jira", { method: "POST" });
+            const raw = await res.text();
+            let json;
+            try {
+              json = JSON.parse(raw);
+            } catch {
+              throw new Error(
+                "Sync API not reachable. Start serve.py — do not open index.html directly.",
+              );
+            }
+            if (!res.ok || !json.ok) throw new Error(json.error || res.statusText);
+            await loadData();
+            const meta = json.jiraFixMeta || DATA?.jiraFixMeta || {};
+            if (meta.configured === false) {
+              toast(meta.message || "Add JIRA_EMAIL and JIRA_API_TOKEN to .env", false);
+            } else {
+              const n = meta.openFixCount ?? 0;
+              toast(`Jira updated — ${n} open fix ticket${n === 1 ? "" : "s"}`);
+            }
+          } catch (e) {
+            toast("Jira sync failed: " + e.message, false);
+          } finally {
+            btn.disabled = false;
+            $("jira-sync-icon").textContent = "↻";
+            $("jira-sync-label").textContent = "Sync data from Jira";
+          }
+        });
+      }
+
       async function loadData() {
         const res = await fetch("dashboard-data.json?" + Date.now());
         if (!res.ok) {
@@ -1914,6 +2039,7 @@
       initTheme();
       initHistoryTooltips();
       setupImport();
+      setupJiraSync();
       setupClear();
       loadData();
     </script>

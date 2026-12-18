@@ -1,71 +1,84 @@
 ---
 name: jmwe-qa-dashboard
 description: >-
-  Import Playwright HTML reports from JMWE nightly runs, update the local QA
-  dashboard (failed TCKs, screenshots, failure streaks). Use for
-  nightly-jmwe-tests monitoring, Bitbucket artifacts, qa-coe-e2e, or reports_skill.
+  Local JMWE nightly test dashboard: import Playwright HTML reports, show failed/skipped
+  tests, streaks, screenshots, Jira fix-ticket column. Use for qa-coe-e2e, Bitbucket
+  pipeline artifacts, QAJMWEJCQ monitoring, reports_skill / jmwe-qa-dashboard folder.
 ---
 
-# JMWE QA dashboard
+# Skill: JMWE QA dashboard
 
-## Purpose
+## Purpose 
 
-Monitor JMWE automated test results: latest run, failed TCK table (`QAJMWEJCQ-*`),
-error message, screenshot from the report, whether the test failed in the previous
-import, and consecutive failure count.
+Help the user **review JMWE automated test results** in a local browser dashboard: failures, skips, tests failing repeatedly, and whether Jira has an **open fix task** linked to a test case.
 
-## Data source
+Data source: **Playwright HTML report** from the pipeline (Bitbucket artifact).
 
-- Reports are **Playwright HTML**: `index.html` plus a `data/` folder (PNG, error-context `.md`).
-- `index.html` embeds a ZIP with `report.json` — parsing is in `scripts/playwright_report.py`.
-- `index.html` alone is enough for the failure list, but **screenshots require** `data/`.
+Project folder: **`jmwe-qa-dashboard`** (e.g. `~/Dev/cursor_skills/jmwe-qa-dashboard`).
 
-## Agent workflow
+User-facing setup and Jira: point to **`README.md`** in this folder instead of long technical explanations.
 
-1. Resolve the report path (manual CI export or `fetch_bitbucket.py`).
-2. Run ingest:
+---
 
-```bash
-cd ~/Dev/reports_skill
-python3 scripts/ingest.py --report-dir "<PATH>/dist/report" --label "<description>"
-```
+## Before you start
 
-3. Optionally serve the UI:
+1. User should run: `python3 scripts/serve.py` → **http://127.0.0.1:8765/dashboard/**
+2. Do not use `file://` for the dashboard — screenshots need the server.
+3. For human-readable steps (import, Jira, sync button), use **README.md**.
 
-```bash
-python3 scripts/serve.py
-# http://127.0.0.1:8765/dashboard/
-```
+---
 
-4. On each new nightly run, repeat ingest — `data/history.json` tracks streaks and
-   “failed in previous run”.
+## Workflows
 
-## Bitbucket
+### New nightly report
 
-Automatic download **works** via REST API when the operator has:
+1. User has the Playwright report archive (e.g. downloaded from the pipeline **Artifacts** in Bitbucket).
+2. Import:
+   - **UI:** **Import report**, **or**
+   - **CLI:**
 
-- `BITBUCKET_USER` + `BITBUCKET_APP_PASSWORD` (read repository + pipeline), or a token.
-- Correct `workspace`, `repo`, and custom pipeline name (`nightly-jmwe-tests`).
+     ```bash
+     cd <path>/jmwe-qa-dashboard
+     python3 scripts/ingest.py --report-dir "<PATH>/dist/report" --label "short label"
+     ```
 
-```bash
-python3 scripts/fetch_bitbucket.py \
-  --pipeline-selector nightly-jmwe-tests
-# default repo: appfire/connect-jmwe; artifact: qa-coe-e2e/JMWE/dist/**
-```
+3. If the server is running, UI import refreshes data; otherwise reload the browser after ingest.
 
-Without credentials, use **manual import** (download the artifact from Bitbucket UI).
+### Jira “ticket for fix” column
 
-In the UI: **Import report** → upload the Bitbucket artifact → `POST /api/import`.
+- Requires `.env`: `JIRA_EMAIL` + `JIRA_API_TOKEN` (standard Atlassian API token, not Forge).
+- User can click **Sync data from Jira** in the header, or run:
 
-Confirm with the user: workspace/repo, exact pipeline name, and CI artifact name if unsure.
+  ```bash
+  python3 scripts/jira_fix.py
+  ```
 
-## Output files
+- **Read-only:** open task in **QAJMWEJCQ**, link type **Fixed By** to the test, status not Done/Canceled.
+- **Import report** does not replace **Sync data from Jira** when only Jira changed.
 
-- `dashboard/dashboard-data.json` — data for the UI
-- `data/runs/<timestamp>/` — copy of the report
-- `data/history.json` — do not commit (`.gitignore`)
+---
 
-## Clear all data
+## Do not
 
-From the dashboard (**Clear all data**) or `POST /api/clear` via `serve.py` — removes runs,
-history, and `dashboard-data.json`.
+- Commit `.env` or `data/history.json`.
+- Promise Jira issue creation from the dashboard (read-only v1).
+
+---
+
+## Key files
+
+| File | Role |
+|------|------|
+| `dashboard/dashboard-data.json` | Data shown in the UI |
+| `data/history.json` | Run history, streaks, failed-to-verify |
+| `scripts/ingest.py` | Import report + rebuild dashboard JSON |
+| `scripts/jira_fix.py` | Refresh Jira fix status in JSON |
+| `scripts/serve.py` | HTTP server, import API, `/api/refresh-jira` |
+
+---
+
+## Escalate to the user
+
+- User has no report file — point them to README (manual artifact download + **Import report**).
+- Jira column always **No** but an open task exists — check `.env`, **Sync data from Jira** / `jira_fix.py`, **Fixed By** link direction (README).
+- Jira permission errors — token must **read** issues and links in QAJMWEJCQ.
