@@ -67,10 +67,13 @@ On **Failed to verify** and **Skipped**.
 
 | In the table | Meaning |
 |--------------|---------|
-| **Blue link** (e.g. `QAJMWEJCQ-973`) | Open fix task exists — opens Jira |
-| **Red No** | No matching open task, or Jira is not configured |
+| **Yes** (green) | At least one open fix task (not Done/Canceled) |
+| **No** (red) | No open fix tasks |
+| **History icon + number** | That many **Done** or **Canceled** linked tasks — click to open the list |
 
-The **ⓘ** icon next to the column title explains the same in one sentence.
+The **ⓘ** icon next to the column title explains open tasks and history in plain language.
+
+**Yes** opens the fix task in Jira (or a small list when several are open). **No** shows a tooltip; use the history control for Done/Canceled tasks.
 
 In the side panel:
 
@@ -93,6 +96,8 @@ You need an Atlassian account that can **read** issues in **QAJMWEJCQ**. Use a n
    - Run `python3 scripts/jira_fix.py` in the terminal.
 
 Do **not** commit `.env` — it contains a secret token.
+
+**Sync shows certificate / SSL errors?** Run `serve.py` from **Terminal.app** (or iTerm), not from a restricted sandbox. If your company uses a TLS-inspecting proxy and Python still cannot verify Atlassian, add `JIRA_SSL_VERIFY=false` to `.env` (dashboard traffic stays on localhost; only the server calls Jira).
 
 ---
 

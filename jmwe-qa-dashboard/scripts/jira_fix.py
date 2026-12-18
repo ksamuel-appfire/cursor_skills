@@ -1,8 +1,5 @@
 """
-Read-only Jira enrichment for Failed to verify: open fix task in QAJMWEJCQ.
-
-Looks for an inward issue on link type "Fixed By" (inward wording: "is a fix for")
-linked to the test case, in project QAJMWEJCQ, status not Done/Canceled.
+Read-only Jira enrichment: fix tasks linked to QAJMWEJCQ test cases (Fixed By).
 
 Requires JIRA_EMAIL + JIRA_API_TOKEN (same as Trinity). Optional JIRA_BASE_URL.
 """
@@ -19,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from env_util import load_dotenv
+from http_ssl import ssl_hint_from_error, urlopen as ssl_urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 DASHBOARD_DATA = ROOT / "dashboard" / "dashboard-data.json"
@@ -59,7 +57,7 @@ def _jira_get(path: str) -> dict:
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with ssl_urlopen(req, timeout=60) as resp:
             return json.loads(resp.read().decode())
     except urllib.error.HTTPError as exc:
         body = exc.read().decode(errors="replace")[:500]
@@ -74,37 +72,65 @@ def _linked_issue_status_name(issue: dict, fix_key: str) -> str:
     return ((detail.get("fields") or {}).get("status") or {}).get("name") or ""
 
 
-def _is_open_fix_candidate(fix_key: str, issue: dict, test_case_key: str) -> bool:
+def _is_fix_project_task(fix_key: str, issue: dict, test_case_key: str) -> bool:
     if fix_key == test_case_key:
         return False
     if not fix_key.startswith(f"{FIX_PROJECT_KEY}-"):
         return False
     itype = ((issue.get("fields") or {}).get("issuetype") or {}).get("name") or ""
-    if itype == "Test":
-        return False
+    return itype != "Test"
+
+
+def _task_entry(issue: dict, fix_key: str, base_url: str) -> dict:
+    fields = issue.get("fields") or {}
     status_name = _linked_issue_status_name(issue, fix_key)
-    return status_name not in TERMINAL_STATUSES
+    return {
+        "key": fix_key,
+        "url": f"{base_url}/browse/{fix_key}",
+        "status": status_name,
+        "summary": (fields.get("summary") or fix_key).strip(),
+    }
 
 
-def find_open_fix_task_key(test_case_key: str) -> str | None:
-    """Return QAJMWEJCQ fix task key linked via Fixed By to test_case_key, or None."""
+def analyze_fix_tasks(test_case_key: str) -> dict:
+    """Open and closed (Done/Canceled) QAJMWEJCQ fix tasks linked via Fixed By."""
+    base = jira_base_url()
     q = urllib.parse.quote(test_case_key)
     data = _jira_get(f"/rest/api/3/issue/{q}?fields=issuelinks")
     links = (data.get("fields") or {}).get("issuelinks") or []
 
+    seen: set[str] = set()
+    open_tasks: list[dict] = []
+    closed_tasks: list[dict] = []
+
     for link in links:
-        ltype = (link.get("type") or {}).get("name")
-        if ltype != FIX_LINK_TYPE:
+        if (link.get("type") or {}).get("name") != FIX_LINK_TYPE:
             continue
-        # Jira may expose the fix on inwardIssue or outwardIssue depending on link direction.
         for side in ("inwardIssue", "outwardIssue"):
             issue = link.get(side)
             if not issue:
                 continue
             fix_key = issue.get("key") or ""
-            if _is_open_fix_candidate(fix_key, issue, test_case_key):
-                return fix_key
-    return None
+            if not _is_fix_project_task(fix_key, issue, test_case_key):
+                continue
+            if fix_key in seen:
+                continue
+            seen.add(fix_key)
+            entry = _task_entry(issue, fix_key, base)
+            if entry["status"] in TERMINAL_STATUSES:
+                closed_tasks.append(entry)
+            else:
+                open_tasks.append(entry)
+
+    primary = open_tasks[0] if open_tasks else None
+    return {
+        "hasOpenFixTask": bool(open_tasks),
+        "fixTaskKey": primary["key"] if primary else None,
+        "fixTaskUrl": primary["url"] if primary else None,
+        "openTasks": open_tasks,
+        "closedTasks": closed_tasks,
+        "closedCount": len(closed_tasks),
+    }
 
 
 def enrich_rows_jira_fix(rows: list[dict]) -> tuple[list[dict], dict]:
@@ -117,6 +143,9 @@ def enrich_rows_jira_fix(rows: list[dict]) -> tuple[list[dict], dict]:
         for row in rows:
             row["jiraFix"] = {
                 "hasOpenFixTask": False,
+                "closedCount": 0,
+                "closedTasks": [],
+                "openTasks": [],
                 "configured": False,
                 "checkedAt": checked_at,
             }
@@ -127,23 +156,27 @@ def enrich_rows_jira_fix(rows: list[dict]) -> tuple[list[dict], dict]:
             "enriched": len(rows),
         }
 
-    base = jira_base_url()
     errors: list[str] = []
     yes_count = 0
     for row in rows:
         test_key = row.get("testCaseKey") or ""
-        fix_key: str | None = None
         try:
-            fix_key = find_open_fix_task_key(test_key)
+            analysis = analyze_fix_tasks(test_key)
         except Exception as exc:
-            errors.append(f"{test_key}: {exc}")
-        has_open = bool(fix_key)
-        if has_open:
+            hint = ssl_hint_from_error(exc)
+            errors.append(f"{test_key}: {exc}" + (f" — {hint}" if hint else ""))
+            analysis = {
+                "hasOpenFixTask": False,
+                "fixTaskKey": None,
+                "fixTaskUrl": None,
+                "openTasks": [],
+                "closedTasks": [],
+                "closedCount": 0,
+            }
+        if analysis.get("hasOpenFixTask"):
             yes_count += 1
         row["jiraFix"] = {
-            "hasOpenFixTask": has_open,
-            "fixTaskKey": fix_key,
-            "fixTaskUrl": f"{base}/browse/{fix_key}" if fix_key else None,
+            **analysis,
             "configured": True,
             "checkedAt": checked_at,
         }
@@ -192,6 +225,11 @@ def enrich_failed_to_verify_rows(rows: list[dict]) -> tuple[list[dict], dict]:
     return enrich_rows_jira_fix(rows)
 
 
+def find_open_fix_task_key(test_case_key: str) -> str | None:
+    """Return first open fix task key, if any."""
+    return analyze_fix_tasks(test_case_key).get("fixTaskKey")
+
+
 def main() -> None:
     import argparse
 
@@ -216,7 +254,12 @@ def main() -> None:
     for row in verify + skipped:
         jf = row.get("jiraFix") or {}
         flag = "Yes" if jf.get("hasOpenFixTask") else "No"
-        extra = f" → {jf.get('fixTaskKey')}" if jf.get("fixTaskKey") else ""
+        extra = ""
+        if jf.get("fixTaskKey"):
+            extra += f" → {jf.get('fixTaskKey')}"
+        cc = jf.get("closedCount") or 0
+        if cc:
+            extra += f" (history {cc})"
         print(f"  {row.get('testCaseKey')}: {flag}{extra}")
 
     if not args.dry_run:

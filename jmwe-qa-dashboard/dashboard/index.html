@@ -885,6 +885,165 @@
         object-fit: contain;
         display: block;
       }
+      .jira-fix-cell {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .jira-fix-badge {
+        transition:
+          filter 150ms ease,
+          box-shadow 150ms ease;
+        border: 1px solid transparent;
+        text-decoration: none;
+      }
+      .jira-fix-badge--yes.jira-fix-badge--link {
+        cursor: pointer;
+      }
+      .jira-fix-badge--yes.jira-fix-badge--link:hover,
+      .jira-fix-badge--yes.jira-fix-badge--menu:hover {
+        filter: brightness(1.12);
+        box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35);
+      }
+      .jira-fix-badge--no {
+        cursor: default;
+      }
+      .jira-fix-badge--no:hover {
+        filter: brightness(1.1);
+        box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.25);
+      }
+      .jira-fix-yes-wrap {
+        position: relative;
+        display: inline-flex;
+      }
+      .jira-fix-open-list {
+        position: fixed;
+        z-index: 40;
+        margin: 0;
+        padding: 4px;
+        list-style: none;
+        min-width: 220px;
+        max-width: min(320px, 90vw);
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+        max-height: 240px;
+        overflow-y: auto;
+      }
+      .jira-fix-open-list[hidden] {
+        display: none;
+      }
+      .jira-fix-open-list li {
+        padding: 8px 10px;
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .jira-fix-open-list li:hover {
+        background: var(--bg-row-hover);
+      }
+      .jira-fix-open-summary {
+        font-size: 11px;
+        color: var(--text-secondary);
+        line-height: 1.35;
+      }
+      .jira-fix-modal-body {
+        margin-top: 12px;
+        overflow-y: auto;
+        max-height: 50vh;
+      }
+      .jira-fix-modal-section + .jira-fix-modal-section {
+        margin-top: 14px;
+      }
+      .jira-fix-modal-section h4 {
+        margin: 0 0 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .jira-fix-history {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 6px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--bg-elevated);
+        color: var(--text-muted);
+        font-size: 11px;
+        font-family: inherit;
+        cursor: pointer;
+        line-height: 1;
+      }
+      .jira-fix-history:hover {
+        color: var(--text-secondary);
+        background: var(--bg-row-hover);
+        border-color: var(--text-muted);
+      }
+      .jira-fix-history svg {
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+      }
+      .jira-fix-history-count {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .modal-inner.modal-panel {
+        align-items: stretch;
+        width: min(440px, 92vw);
+        max-height: 80vh;
+        overflow: hidden;
+      }
+      .modal-panel h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .jira-fix-modal-list {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0;
+        overflow-y: auto;
+        max-height: 50vh;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .jira-fix-modal-list li {
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+      }
+      .jira-fix-modal-list a {
+        color: var(--link);
+        font-weight: 600;
+        font-size: 13px;
+        text-decoration: none;
+      }
+      .jira-fix-modal-list a:hover {
+        text-decoration: underline;
+      }
+      .jira-fix-modal-summary {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: var(--text-secondary);
+        line-height: 1.35;
+      }
+      .modal-panel-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
       .shot-open {
         font-size: 11px;
         color: var(--link);
@@ -989,6 +1148,17 @@
       </div>
     </div>
 
+    <div class="modal" id="jira-fix-modal" role="dialog" aria-labelledby="jira-fix-modal-title" aria-modal="true">
+      <div class="modal-inner modal-panel">
+        <h3 id="jira-fix-modal-title">Completed or canceled fix tasks</h3>
+        <p class="modal-caption" id="jira-fix-modal-sub" style="text-align: left; margin-top: 6px"></p>
+        <div id="jira-fix-modal-body" class="jira-fix-modal-body"></div>
+        <div class="modal-panel-actions">
+          <button type="button" class="btn btn-secondary" id="jira-fix-modal-close">Close</button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status"></div>
     <div id="history-float-tip" class="history-float-tip" hidden role="tooltip"></div>
     <div id="col-float-tip" class="history-float-tip" hidden role="tooltip"></div>
@@ -998,11 +1168,12 @@
       const VERIFY_TAB_HINT =
         "Tests that failed in the latest run and have failed three or more consecutive times.";
       const JIRA_FIX_COL_HINT =
-        "Shows an open QAJMWEJCQ task linked to this test with Fixed By (is a fix for). Status must not be Done or Canceled.";
+        "Shows whether this test has an open Jira fix task linked through the 'is a fix for' relationship. Completed and canceled tasks are available in history.";
       let DATA = null;
       let activeTab = localStorage.getItem("jmwe-tab") || "failed";
       const filters = { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: "streak-desc", skipCat: "" };
       let custselDocBound = false;
+      let jiraFixMenuDocBound = false;
 
       const $ = (id) => document.getElementById(id);
 
@@ -1618,23 +1789,180 @@
         });
       }
 
+      const JIRA_HISTORY_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
+
+      function jiraFixForTestCase(testCaseKey) {
+        const pools = [...(DATA?.failedToVerify || []), ...(DATA?.skippedTests || [])];
+        return pools.find((r) => r.testCaseKey === testCaseKey)?.jiraFix;
+      }
+
+      function closedStatusBadgeStyle(status) {
+        if (status === "Done") return "background:var(--pass-bg);color:var(--pass-fg)";
+        return "background:var(--neutral-bg);color:var(--neutral-fg)";
+      }
+
+      function jiraFixOpenTasks(jf) {
+        const open = [...(jf.openTasks || [])];
+        if (!open.length && jf.hasOpenFixTask && jf.fixTaskKey) {
+          open.push({
+            key: jf.fixTaskKey,
+            url: jf.fixTaskUrl || `https://appfire.atlassian.net/browse/${jf.fixTaskKey}`,
+            summary: "",
+          });
+        }
+        return open;
+      }
+
+      function jiraFixYesTooltip(openCount) {
+        return openCount > 1
+          ? "Multiple open fix tasks are linked to this test. Click to view them."
+          : "At least one open fix task is linked to this test. Click to view the task in Jira.";
+      }
+
+      function jiraFixNoTooltip(closedN, configured) {
+        if (configured === false) {
+          return DATA?.jiraFixMeta?.message || "Jira not configured";
+        }
+        if (closedN > 0) {
+          return "No open fix tasks. Completed and canceled tasks are available in history.";
+        }
+        return "No open fix tasks are linked to this test.";
+      }
+
+      function jiraFixYesBadge(jf, testCaseKey) {
+        const open = jiraFixOpenTasks(jf);
+        const tip = jiraFixYesTooltip(open.length);
+        const style = "background:var(--pass-bg);color:var(--pass-fg)";
+        const base = `badge jira-fix-badge jira-fix-badge--yes`;
+        if (open.length === 1) {
+          const task = open[0];
+          const href = task.url || `https://appfire.atlassian.net/browse/${task.key}`;
+          return `<a href="${esc(href)}" class="${base} jira-fix-badge--link" style="${style}" data-stop data-tip="${esc(tip)}" target="_blank" rel="noopener" aria-label="${esc(tip)}">Yes</a>`;
+        }
+        const items = open
+          .map(
+            (task) => `<li role="none">
+              <a class="tc-link" href="${esc(task.url)}" target="_blank" rel="noopener" data-stop role="menuitem">${esc(task.key)}</a>
+              ${task.summary ? `<span class="jira-fix-open-summary">${esc(task.summary)}</span>` : ""}
+            </li>`,
+          )
+          .join("");
+        return `<span class="jira-fix-yes-wrap">
+          <button type="button" class="${base} jira-fix-badge--menu" style="${style}" data-stop data-test-key="${esc(testCaseKey)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}" aria-haspopup="menu" aria-expanded="false">Yes</button>
+          <ul class="jira-fix-open-list" hidden role="menu">${items}</ul>
+        </span>`;
+      }
+
       function jiraFixCell(t) {
         const jf = t.jiraFix || {};
-        const hint =
-          jf.configured === false
-            ? DATA?.jiraFixMeta?.message || "Jira not configured — set JIRA_EMAIL and JIRA_API_TOKEN in .env"
-            : jf.hasOpenFixTask
-              ? `Open fix task ${jf.fixTaskKey}`
-              : "No open QAJMWEJCQ task linked with is a fix for";
-        if (jf.hasOpenFixTask && jf.fixTaskKey) {
-          const href = jf.fixTaskUrl || `${JIRA}${encodeURIComponent(jf.fixTaskKey)}`;
-          return `<div class="jira-fix-cell" title="${esc(hint)}">
-            <a class="tc-link" href="${esc(href)}" target="_blank" rel="noopener" data-stop>${esc(jf.fixTaskKey)}</a>
-          </div>`;
+        const yes = !!jf.hasOpenFixTask;
+        const closed = jf.closedTasks || [];
+        const closedN = closed.length || jf.closedCount || 0;
+        let badge;
+        if (yes && jf.configured !== false) {
+          badge = jiraFixYesBadge(jf, t.testCaseKey);
+        } else {
+          const tip = jiraFixNoTooltip(closedN, jf.configured);
+          badge = `<span class="badge jira-fix-badge jira-fix-badge--no" style="background:var(--fail-bg);color:var(--fail-fg)" data-tip="${esc(tip)}" tabindex="0" role="status" aria-label="${esc(tip)}">No</span>`;
         }
-        return `<div class="jira-fix-cell" title="${esc(hint)}">
-          <span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">No</span>
-        </div>`;
+        let history = "";
+        if (closedN > 0 && jf.configured !== false) {
+          const tip = `View ${closedN} completed or canceled task${closedN === 1 ? "" : "s"}`;
+          history = `<button type="button" class="jira-fix-history" data-stop data-test-key="${esc(t.testCaseKey)}" title="${esc(tip)}" aria-label="${esc(tip)}">${JIRA_HISTORY_ICON}<span class="jira-fix-history-count">${closedN}</span></button>`;
+        }
+        return `<div class="jira-fix-cell">${badge}${history}</div>`;
+      }
+
+      function jiraFixClosedTaskItem(task) {
+        return `<li>
+            <a href="${esc(task.url)}" target="_blank" rel="noopener">${esc(task.key)}</a>
+            <span class="badge" style="${closedStatusBadgeStyle(task.status)};margin-left:6px;font-size:10px">${esc(task.status)}</span>
+            <p class="jira-fix-modal-summary">${esc(task.summary || "")}</p>
+          </li>`;
+      }
+
+      function openJiraFixHistoryModal(testCaseKey) {
+        const jf = jiraFixForTestCase(testCaseKey);
+        const closed = jf?.closedTasks || [];
+        if (!closed.length) return;
+        const done = closed.filter((t) => t.status === "Done");
+        const canceled = closed.filter((t) => t.status !== "Done");
+        $("jira-fix-modal-title").textContent = "Completed or canceled fix tasks";
+        $("jira-fix-modal-sub").textContent = `${testCaseKey} — ${closed.length} task${closed.length === 1 ? "" : "s"}`;
+        const sections = [];
+        if (done.length) {
+          sections.push(
+            `<section class="jira-fix-modal-section"><h4>Done</h4><ul class="jira-fix-modal-list">${done.map(jiraFixClosedTaskItem).join("")}</ul></section>`,
+          );
+        }
+        if (canceled.length) {
+          sections.push(
+            `<section class="jira-fix-modal-section"><h4>Canceled</h4><ul class="jira-fix-modal-list">${canceled.map(jiraFixClosedTaskItem).join("")}</ul></section>`,
+          );
+        }
+        $("jira-fix-modal-body").innerHTML = sections.join("");
+        $("jira-fix-modal").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function positionJiraFixOpenList(btn, list) {
+        list.style.left = "-9999px";
+        list.style.top = "0";
+        list.removeAttribute("hidden");
+        const r = btn.getBoundingClientRect();
+        const lr = list.getBoundingClientRect();
+        let left = r.left;
+        let top = r.bottom + 4;
+        left = Math.max(8, Math.min(left, window.innerWidth - lr.width - 8));
+        if (top + lr.height > window.innerHeight - 8) top = r.top - lr.height - 4;
+        list.style.left = `${left}px`;
+        list.style.top = `${top}px`;
+      }
+
+      function closeAllJiraFixOpenMenus() {
+        document.querySelectorAll(".jira-fix-open-list").forEach((list) => list.setAttribute("hidden", ""));
+        document.querySelectorAll(".jira-fix-badge--menu").forEach((btn) => btn.setAttribute("aria-expanded", "false"));
+      }
+
+      function bindJiraFixBadgeTips(root = document) {
+        root.querySelectorAll(".jira-fix-badge[data-tip]").forEach((el) => {
+          el.addEventListener("mouseenter", () => showColFloatTip(el));
+          el.addEventListener("focus", () => showColFloatTip(el));
+          el.addEventListener("mouseleave", hideColFloatTip);
+          el.addEventListener("blur", hideColFloatTip);
+        });
+      }
+
+      function bindJiraFixOpenMenus(root = document) {
+        root.querySelectorAll(".jira-fix-badge--menu").forEach((btn) => {
+          const list = btn.parentElement?.querySelector(".jira-fix-open-list");
+          if (!list) return;
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const wasOpen = !list.hasAttribute("hidden");
+            closeAllJiraFixOpenMenus();
+            hideColFloatTip();
+            if (!wasOpen) {
+              positionJiraFixOpenList(btn, list);
+              btn.setAttribute("aria-expanded", "true");
+            }
+          });
+        });
+        if (!jiraFixMenuDocBound) {
+          jiraFixMenuDocBound = true;
+          document.addEventListener("click", (e) => {
+            if (!e.target.closest(".jira-fix-yes-wrap")) closeAllJiraFixOpenMenus();
+          });
+          window.addEventListener("scroll", closeAllJiraFixOpenMenus, true);
+          window.addEventListener("resize", closeAllJiraFixOpenMenus);
+        }
+      }
+
+      function closeJiraFixHistoryModal() {
+        $("jira-fix-modal").classList.remove("open");
+        if (!$("modal").classList.contains("open") && !$("drawer").classList.contains("open")) {
+          document.body.style.overflow = "";
+        }
       }
 
       function filterSkippedRows() {
@@ -1758,6 +2086,15 @@
             openModal(btn.dataset.shot);
           });
         });
+        document.querySelectorAll(".jira-fix-history").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeAllJiraFixOpenMenus();
+            openJiraFixHistoryModal(btn.dataset.testKey);
+          });
+        });
+        bindJiraFixBadgeTips();
+        bindJiraFixOpenMenus();
       }
 
       function openModal(url) {
@@ -1992,8 +2329,19 @@
             if (meta.configured === false) {
               toast(meta.message || "Add JIRA_EMAIL and JIRA_API_TOKEN to .env", false);
             } else {
+              const errs = meta.errors || [];
               const n = meta.openFixCount ?? 0;
-              toast(`Jira updated — ${n} open fix ticket${n === 1 ? "" : "s"}`);
+              if (errs.length) {
+                const sslish = errs.some((e) => /CERTIFICATE|SSL|certificate verify/i.test(String(e)));
+                toast(
+                  sslish
+                    ? `Jira sync failed (TLS). Run serve.py from Terminal.app, or set JIRA_SSL_VERIFY=false in .env.`
+                    : `Jira partial sync — ${errs.length} error(s). See terminal running serve.py.`,
+                  false,
+                );
+              } else {
+                toast(`Jira updated — ${n} open fix ticket${n === 1 ? "" : "s"}`);
+              }
             }
           } catch (e) {
             toast("Jira sync failed: " + e.message, false);
@@ -2026,8 +2374,14 @@
         if (e.target === $("modal")) closeModal();
       });
       $("modal-inner").addEventListener("click", (e) => e.stopPropagation());
+      $("jira-fix-modal").addEventListener("click", (e) => {
+        if (e.target === $("jira-fix-modal")) closeJiraFixHistoryModal();
+      });
+      $("jira-fix-modal-close").addEventListener("click", closeJiraFixHistoryModal);
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+          closeAllJiraFixOpenMenus();
+          closeJiraFixHistoryModal();
           closeDrawer();
           closeModal();
         }
