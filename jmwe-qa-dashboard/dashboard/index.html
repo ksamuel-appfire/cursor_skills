@@ -43,6 +43,10 @@
         --code-bg: #0d1117;
         --code-text: #cbd5e1;
         --drawer-bg: #161b22;
+        --danger: #dc2626;
+        --danger-hover: #b91c1c;
+        --danger-soft-bg: #301d24;
+        --danger-soft-fg: #fca5a5;
         --shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
       }
       [data-theme="light"] {
@@ -68,6 +72,8 @@
         --code-bg: #f1f5f9;
         --code-text: #334155;
         --drawer-bg: #ffffff;
+        --danger-soft-bg: #fee2e2;
+        --danger-soft-fg: #b91c1c;
         --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
       }
       * {
@@ -122,6 +128,51 @@
         flex-wrap: wrap;
         gap: 8px 16px;
       }
+      .header-info,
+      .header-meta > span {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .header-meta strong {
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+      .header-file {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+      /* Middle truncation: the start shrinks, the file extension stays visible. */
+      .file-name {
+        display: inline-flex;
+        min-width: 0;
+        max-width: 220px;
+        border-radius: 4px;
+        white-space: pre;
+      }
+      .file-name:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .file-name-start {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .file-name-end {
+        flex: none;
+      }
+      .icon {
+        width: 14px;
+        height: 14px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
       .header-actions {
         display: flex;
         align-items: center;
@@ -174,13 +225,42 @@
         opacity: 0.55;
         cursor: not-allowed;
       }
+      .btn[aria-busy="true"]:disabled {
+        opacity: 1;
+        cursor: progress;
+      }
       .btn .spinner {
+        display: block;
+        flex: none;
         width: 14px;
         height: 14px;
-        border: 2px solid rgba(255, 255, 255, 0.35);
-        border-top-color: #fff;
+        border: 2px solid currentColor;
+        border-top-color: transparent;
         border-radius: 50%;
-        animation: spin 0.7s linear infinite;
+        animation: spin 0.8s linear infinite;
+      }
+      /* Idle and busy content share one grid cell, so the button always fits the wider one. */
+      .btn-loadable {
+        display: inline-grid;
+        white-space: nowrap;
+      }
+      .btn-face {
+        grid-area: 1 / 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn-loadable:not([aria-busy="true"]) .btn-face-busy,
+      .btn-loadable[aria-busy="true"] .btn-face-idle {
+        visibility: hidden;
+      }
+      .btn-destructive {
+        background: var(--danger);
+        color: #fff;
+      }
+      .btn-destructive:hover:not(:disabled) {
+        background: var(--danger-hover);
       }
       @keyframes spin {
         to {
@@ -229,10 +309,8 @@
         margin-top: 4px;
         line-height: 1.1;
       }
-      .metric-hint {
-        font-size: 11px;
-        color: var(--text-muted);
-        margin-top: 4px;
+      .metric-label .info-icon {
+        margin-left: 0;
       }
       /* Distribution */
       .dist-panel {
@@ -285,9 +363,46 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 12px;
+        border-radius: 11px;
+        transition: background 150ms;
       }
       .history-panel summary::-webkit-details-marker {
         display: none;
+      }
+      .history-panel summary:hover {
+        background: var(--bg-elevated);
+      }
+      .history-panel summary:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .history-title,
+      .history-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .history-title .icon {
+        width: 16px;
+        height: 16px;
+        color: var(--text-secondary);
+      }
+      .history-toggle {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+      .history-panel summary:hover .history-toggle {
+        color: var(--text-primary);
+      }
+      .history-toggle .icon {
+        width: 16px;
+        height: 16px;
+        transition: transform 150ms;
+      }
+      .history-panel[open] .history-toggle .icon {
+        transform: rotate(180deg);
       }
       .history-scroll {
         overflow-x: auto;
@@ -362,6 +477,7 @@
       }
       #col-float-tip {
         max-width: min(320px, 70vw);
+        overflow-wrap: anywhere;
       }
       .history-float-tip strong {
         display: block;
@@ -1044,6 +1160,93 @@
         padding-top: 12px;
         border-top: 1px solid var(--border);
       }
+      /* Clear all data confirmation */
+      #clear-modal:not(.open) {
+        visibility: hidden;
+      }
+      .modal-inner.clear-panel {
+        width: min(520px, 100%);
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+        gap: 14px;
+        padding: 20px;
+        border-radius: 12px;
+        background: var(--bg-card);
+        outline: none;
+      }
+      .clear-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .clear-head h3 {
+        flex: 1;
+        font-size: 18px;
+      }
+      .clear-head-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--danger-soft-bg);
+        color: var(--fail-fg);
+      }
+      .clear-head-icon .icon {
+        width: 20px;
+        height: 20px;
+      }
+      .clear-close {
+        border-color: transparent;
+        color: var(--text-secondary);
+      }
+      .clear-panel p {
+        margin: 0;
+      }
+      .clear-desc,
+      .clear-list {
+        color: var(--text-secondary);
+      }
+      .clear-list {
+        margin: 0;
+        padding-left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .clear-list li::marker {
+        content: "–  ";
+      }
+      .clear-warning {
+        display: flex;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: var(--danger-soft-bg);
+        color: var(--danger-soft-fg);
+        font-size: 13px;
+      }
+      .clear-warning .icon {
+        width: 16px;
+        height: 16px;
+        margin-top: 2px;
+      }
+      .clear-warning strong {
+        font-weight: 600;
+      }
+      .clear-error {
+        color: var(--fail-fg);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      .clear-panel .modal-panel-actions {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 0;
+        padding-top: 16px;
+      }
       .shot-open {
         font-size: 11px;
         color: var(--link);
@@ -1083,25 +1286,35 @@
     </style>
   </head>
   <body>
+    <svg style="display: none" aria-hidden="true">
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M10 11v6" /><path d="M14 11v6" /></symbol>
+      <symbol id="i-warning" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    </svg>
     <div class="page">
       <header class="header">
-        <div>
+        <div class="header-info">
           <h1 class="header-title">JMWE</h1>
           <p class="header-sub">QA Automation Dashboard</p>
           <div class="header-meta" id="header-meta">Loading…</div>
         </div>
         <div class="header-actions">
           <input type="file" id="import-file" accept=".zip,.gz,.tgz,application/zip,application/gzip,application/x-gzip,*/*" />
-          <button type="button" class="btn btn-primary" id="btn-import" aria-label="Import report">
-            <span id="import-icon">↑</span>
-            <span id="import-label">Import report</span>
+          <button type="button" class="btn btn-primary btn-loadable" id="btn-import">
+            <span class="btn-face btn-face-idle"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>Import report</span>
+            <span class="btn-face btn-face-busy"><span class="spinner" aria-hidden="true"></span>Importing report...</span>
           </button>
           <a class="btn btn-secondary" id="pw-link" href="#" target="_blank" rel="noopener">Playwright report ↗</a>
-          <button type="button" class="btn btn-secondary" id="btn-jira-sync" aria-label="Sync Jira fix ticket column" title="Refresh Jira ticket for fix (read-only)">
-            <span id="jira-sync-icon">↻</span>
-            <span id="jira-sync-label">Sync data from Jira</span>
+          <button type="button" class="btn btn-secondary btn-loadable" id="btn-jira-sync" title="Refresh Jira ticket for fix (read-only)">
+            <span class="btn-face btn-face-idle"><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg>Sync data from Jira</span>
+            <span class="btn-face btn-face-busy"><span class="spinner" aria-hidden="true"></span>Syncing with Jira...</span>
           </button>
-          <button type="button" class="btn btn-danger" id="btn-clear" aria-label="Clear all imported data">
+          <button type="button" class="btn btn-danger" id="btn-clear" aria-haspopup="dialog">
             Clear all data
           </button>
           <button type="button" class="btn btn-secondary icon-btn" id="btn-theme" aria-label="Toggle theme">◐</button>
@@ -1113,7 +1326,11 @@
       <section class="dist-panel" id="dist-panel" aria-label="Test distribution"></section>
 
       <details class="history-panel" id="history-panel" hidden>
-        <summary>Execution history <span class="metric-hint">last imports</span></summary>
+        <summary id="history-summary" aria-expanded="false">
+          <span class="history-title"><svg class="icon" aria-hidden="true"><use href="#i-history" /></svg>Execution history</span>
+          <!-- Visual only: the whole summary is the toggle, so a nested button would toggle twice. -->
+          <span class="history-toggle" aria-hidden="true"><span id="history-toggle-label">Expand</span><svg class="icon"><use href="#i-chevron-down" /></svg></span>
+        </summary>
         <div class="history-scroll">
           <div class="history-bars" id="history-bars"></div>
         </div>
@@ -1159,6 +1376,41 @@
       </div>
     </div>
 
+    <div class="modal" id="clear-modal" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title" aria-describedby="clear-modal-desc">
+      <div class="modal-inner modal-panel clear-panel" id="clear-modal-panel" tabindex="-1">
+        <div class="clear-head">
+          <span class="clear-head-icon"><svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg></span>
+          <h3 id="clear-modal-title">Clear all data?</h3>
+          <button type="button" class="btn btn-secondary icon-btn clear-close" id="clear-modal-close" aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <div id="clear-modal-desc" style="display: contents">
+          <p class="clear-desc">This will permanently delete the following data from the current project:</p>
+          <ul class="clear-list">
+            <li>All imported test runs</li>
+            <li>Execution history</li>
+            <li>Imported report files</li>
+          </ul>
+          <div class="clear-warning">
+            <svg class="icon" aria-hidden="true"><use href="#i-warning" /></svg>
+            <div>
+              <p><strong>This action cannot be undone.</strong></p>
+              <p>Your Jira tickets will not be affected.</p>
+            </div>
+          </div>
+        </div>
+        <p class="clear-error" id="clear-modal-error" role="alert" hidden></p>
+        <div class="modal-panel-actions">
+          <button type="button" class="btn btn-secondary" id="clear-modal-cancel">Cancel</button>
+          <button type="button" class="btn btn-destructive btn-loadable" id="clear-modal-confirm">
+            <span class="btn-face btn-face-idle"><svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg>Delete all data</span>
+            <span class="btn-face btn-face-busy"><span class="spinner" aria-hidden="true"></span>Deleting data...</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     <div class="toast" id="toast" role="status"></div>
     <div id="history-float-tip" class="history-float-tip" hidden role="tooltip"></div>
     <div id="col-float-tip" class="history-float-tip" hidden role="tooltip"></div>
@@ -1168,7 +1420,9 @@
       const VERIFY_TAB_HINT =
         "Tests that failed in the latest run and have failed three or more consecutive times.";
       const JIRA_FIX_COL_HINT =
-        "Shows whether this test has an open Jira fix task linked through the 'is a fix for' relationship. Completed and canceled tasks are available in history.";
+        "Shows if an open Jira fix ticket exists for this test. Completed and canceled tickets are available in history.";
+      const PASS_RATE_HINT =
+        "Percentage of tests that passed out of all passed and failed tests. Skipped tests are excluded.";
       let DATA = null;
       let activeTab = localStorage.getItem("jmwe-tab") || "failed";
       const filters = { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: "streak-desc", skipCat: "" };
@@ -1359,14 +1613,32 @@
         return (100 * p) / (p + f);
       }
 
+      function setBusy(btn, busy) {
+        btn.disabled = busy;
+        btn.setAttribute("aria-busy", String(busy));
+      }
+
+      /** UI imports are stored as "import <original filename>" (see import_zip.py). */
+      function importedFileName(label) {
+        return String(label || "").replace(/^import /, "") || "—";
+      }
+
       function renderHeader() {
         const run = DATA.currentRun || {};
         const stats = run.stats || {};
         const lastRun = formatWhen(run.startTime) !== "—" ? formatWhen(run.startTime) : formatWhen(DATA.generatedAt);
         $("header-meta").innerHTML = `
-          <span>Last run: <strong>${esc(lastRun)}</strong></span>
-          <span>Data refreshed: ${esc(formatWhen(DATA.generatedAt))}</span>
-          <span title="Run id: ${esc(run.id || "")}">Label: ${esc(run.label || "—")}</span>`;
+          <span title="Run id: ${esc(run.id || "")}">Last run: <strong>${esc(lastRun)}</strong></span>
+          <span>Data refreshed: <strong>${esc(formatWhen(DATA.generatedAt))}</strong></span>
+          <span class="header-file"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>Last imported file: <strong class="file-name" id="last-file" tabindex="0"><span class="file-name-start"></span><span class="file-name-end"></span></strong></span>`;
+        // Set through the DOM: file names may contain quotes, which esc() does not escape.
+        const fileName = importedFileName(run.label);
+        const chars = Array.from(fileName);
+        const fileEl = $("last-file");
+        fileEl.querySelector(".file-name-start").textContent = chars.slice(0, -7).join("");
+        fileEl.querySelector(".file-name-end").textContent = chars.slice(-7).join("");
+        fileEl.dataset.tip = fileName;
+        bindFloatTip(fileEl);
         const pw = run.playwrightReportUrl;
         const link = $("pw-link");
         if (pw) {
@@ -1391,7 +1663,7 @@
           {
             label: "Pass rate",
             value: rate + "%",
-            hint: "Passed ÷ (Passed + Failed); skipped excluded",
+            hint: PASS_RATE_HINT,
             key: null,
           },
           { label: "Failed to verify", value: verify, cls: "verify-fg", tab: "verify" },
@@ -1400,12 +1672,12 @@
           .map((c) => {
             const click = c.tab ? `data-tab-jump="${c.tab}" class="metric-card clickable"` : `class="metric-card"`;
             return `<div ${click}>
-              <div class="metric-label">${esc(c.label)}</div>
+              <div class="metric-label">${esc(c.label)}${c.hint ? `<span class="info-icon" tabindex="0" role="img" aria-label="${esc(c.hint)}" data-tip="${esc(c.hint)}">ⓘ</span>` : ""}</div>
               <div class="metric-value" style="color:var(--${c.cls || "text-primary"})">${esc(c.value)}</div>
-              ${c.hint ? `<div class="metric-hint" title="${esc(c.hint)}">${esc(c.hint)}</div>` : ""}
             </div>`;
           })
           .join("");
+        $("metrics").querySelectorAll(".info-icon").forEach(bindFloatTip);
         $("metrics").querySelectorAll("[data-tab-jump]").forEach((el) => {
           el.addEventListener("click", () => setTab(el.dataset.tabJump));
         });
@@ -1465,6 +1737,14 @@
             </div>`;
           })
           .join("");
+      }
+
+      function setupHistoryToggle() {
+        const panel = $("history-panel");
+        panel.addEventListener("toggle", () => {
+          $("history-summary").setAttribute("aria-expanded", String(panel.open));
+          $("history-toggle-label").textContent = panel.open ? "Collapse" : "Expand";
+        });
       }
 
       let historyTipBound = false;
@@ -1780,13 +2060,15 @@
         tip.style.top = "";
       }
 
+      function bindFloatTip(el) {
+        el.addEventListener("mouseenter", () => showColFloatTip(el));
+        el.addEventListener("focus", () => showColFloatTip(el));
+        el.addEventListener("mouseleave", hideColFloatTip);
+        el.addEventListener("blur", hideColFloatTip);
+      }
+
       function bindJiraColHeaderTips() {
-        document.querySelectorAll(".jira-col-tip").forEach((el) => {
-          el.addEventListener("mouseenter", () => showColFloatTip(el));
-          el.addEventListener("focus", () => showColFloatTip(el));
-          el.addEventListener("mouseleave", hideColFloatTip);
-          el.addEventListener("blur", hideColFloatTip);
-        });
+        document.querySelectorAll(".jira-col-tip").forEach(bindFloatTip);
       }
 
       const JIRA_HISTORY_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`;
@@ -2228,12 +2510,67 @@
 
       function setupClear() {
         const btn = $("btn-clear");
-        btn.addEventListener("click", async () => {
-          const ok = window.confirm(
-            "Delete all imported runs, history, and report files from this project? This cannot be undone.",
-          );
-          if (!ok) return;
-          btn.disabled = true;
+        const modal = $("clear-modal");
+        const panel = $("clear-modal-panel");
+        const cancel = $("clear-modal-cancel");
+        const close = $("clear-modal-close");
+        const confirm = $("clear-modal-confirm");
+        const error = $("clear-modal-error");
+        let deleting = false;
+        let prevOverflow = "";
+
+        const setDeleting = (busy) => {
+          deleting = busy;
+          setBusy(confirm, busy);
+          cancel.disabled = busy;
+          close.disabled = busy;
+        };
+
+        const openClearModal = () => {
+          error.hidden = true;
+          prevOverflow = document.body.style.overflow;
+          document.body.style.overflow = "hidden";
+          modal.classList.add("open");
+          cancel.focus();
+        };
+
+        const closeClearModal = () => {
+          if (deleting) return;
+          modal.classList.remove("open");
+          document.body.style.overflow = prevOverflow;
+          btn.focus();
+        };
+
+        btn.addEventListener("click", openClearModal);
+        cancel.addEventListener("click", closeClearModal);
+        close.addEventListener("click", closeClearModal);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeClearModal();
+        });
+        // Capture phase, so Escape does not also close whatever is behind this modal.
+        document.addEventListener(
+          "keydown",
+          (e) => {
+            if (!modal.classList.contains("open")) return;
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              closeClearModal();
+            } else if (e.key === "Tab") {
+              const items = [...panel.querySelectorAll("button:not(:disabled)")];
+              const i = items.indexOf(document.activeElement);
+              const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i + 1) % items.length;
+              e.preventDefault();
+              (items[next] || panel).focus();
+            }
+          },
+          true,
+        );
+
+        confirm.addEventListener("click", async () => {
+          if (deleting) return;
+          error.hidden = true;
+          setDeleting(true);
+          panel.focus();
           try {
             const res = await fetch("/api/clear", { method: "POST" });
             const raw = await res.text();
@@ -2260,11 +2597,14 @@
               "No dashboard data",
               "Import a .gz or .zip artifact from Bitbucket via Import report.",
             );
+            setDeleting(false);
+            closeClearModal();
             toast("All data cleared");
           } catch (e) {
-            toast("Clear failed: " + e.message, false);
-          } finally {
-            btn.disabled = false;
+            setDeleting(false);
+            error.textContent = "Clear failed: " + e.message;
+            error.hidden = false;
+            confirm.focus();
           }
         });
       }
@@ -2276,10 +2616,8 @@
         input.addEventListener("change", async () => {
           const file = input.files?.[0];
           input.value = "";
-          if (!file) return;
-          btn.disabled = true;
-          $("import-icon").innerHTML = '<span class="spinner"></span>';
-          $("import-label").textContent = "Importing…";
+          if (!file || btn.disabled) return;
+          setBusy(btn, true);
           try {
             const fd = new FormData();
             fd.append("file", file);
@@ -2299,9 +2637,7 @@
           } catch (e) {
             toast("Import failed: " + e.message, false);
           } finally {
-            btn.disabled = false;
-            $("import-icon").textContent = "↑";
-            $("import-label").textContent = "Import report";
+            setBusy(btn, false);
           }
         });
       }
@@ -2309,9 +2645,7 @@
       function setupJiraSync() {
         const btn = $("btn-jira-sync");
         btn.addEventListener("click", async () => {
-          btn.disabled = true;
-          $("jira-sync-icon").innerHTML = '<span class="spinner"></span>';
-          $("jira-sync-label").textContent = "Syncing…";
+          setBusy(btn, true);
           try {
             const res = await fetch("/api/refresh-jira", { method: "POST" });
             const raw = await res.text();
@@ -2346,9 +2680,7 @@
           } catch (e) {
             toast("Jira sync failed: " + e.message, false);
           } finally {
-            btn.disabled = false;
-            $("jira-sync-icon").textContent = "↻";
-            $("jira-sync-label").textContent = "Sync data from Jira";
+            setBusy(btn, false);
           }
         });
       }
@@ -2392,6 +2724,7 @@
       }
       initTheme();
       initHistoryTooltips();
+      setupHistoryToggle();
       setupImport();
       setupJiraSync();
       setupClear();
