@@ -48,6 +48,42 @@
         --danger-soft-bg: #301d24;
         --danger-soft-fg: #fca5a5;
         --shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
+        /* Small badge text; the plain *-fg colors are for metrics, bars and icons. */
+        --pass-badge-fg: #34d399;
+        --fail-badge-fg: #f87171;
+        --skip-badge-fg: #fcd34d;
+        --canceled-badge-fg: #cbd5e1;
+        --skip-bar: #fbbf24;
+        --chevron: #94a3b8;
+        --chevron-hover: #e2e8f0;
+        --chevron-disabled: #475569;
+        --checker-a: #1e293b;
+        --checker-b: #334155;
+        --modal-backdrop: rgba(15, 23, 42, 0.55);
+        --modal-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        --modal-muted: #94a3b8;
+        --modal-card-bg: #1c2430;
+        --modal-card-text: #cbd5e1;
+        --modal-btn-bg: #1c2430;
+        --modal-btn-border: #30363d;
+        --modal-btn-fg: #f1f5f9;
+        --header-separator: #64748b;
+        --header-muted: #94a3b8;
+        --header-value: #e2e8f0;
+        --header-hover: #161b22;
+        --header-icon-border: #1e40af;
+        --cat-timeout-bg: #431407;
+        --cat-timeout-fg: #fb923c;
+        --cat-email-bg: #082f49;
+        --cat-email-fg: #38bdf8;
+        --cat-assertion-bg: #3b0764;
+        --cat-assertion-fg: #c084fc;
+        --cat-config-bg: #1e1b4b;
+        --cat-config-fg: #818cf8;
+        --cat-api-bg: #450a0a;
+        --cat-api-fg: #f87171;
+        --cat-navigation-bg: #042f2e;
+        --cat-navigation-fg: #2dd4bf;
       }
       [data-theme="light"] {
         --bg-page: #f8fafc;
@@ -62,11 +98,14 @@
         --text-secondary: #475569;
         --text-muted: #64748b;
         --pass-fg: #047857;
-        --pass-bg: #d1fae5;
+        --pass-bg: #dcfce7;
         --fail-fg: #dc2626;
         --fail-bg: #fee2e2;
-        --skip-fg: #a16207;
+        --skip-fg: #d97706;
         --skip-bg: #fef3c7;
+        --neutral-fg: #475569;
+        --neutral-bg: #f1f5f9;
+        --link: #2563eb;
         --verify-fg: #7e22ce;
         --verify-bg: #f3e8ff;
         --code-bg: #f1f5f9;
@@ -75,6 +114,41 @@
         --danger-soft-bg: #fee2e2;
         --danger-soft-fg: #b91c1c;
         --shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        --pass-badge-fg: #15803d;
+        --fail-badge-fg: #b91c1c;
+        --skip-badge-fg: #b45309;
+        --canceled-badge-fg: #475569;
+        --skip-bar: #f59e0b;
+        --chevron: #64748b;
+        --chevron-hover: #334155;
+        --chevron-disabled: #cbd5e1;
+        --checker-a: #f8fafc;
+        --checker-b: #e2e8f0;
+        --modal-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+        --modal-muted: #64748b;
+        --modal-card-bg: #f8fafc;
+        --modal-card-text: #334155;
+        --modal-btn-bg: #ffffff;
+        --modal-btn-border: #cbd5e1;
+        --modal-btn-fg: #334155;
+        --header-separator: #94a3b8;
+        --header-muted: #64748b;
+        --header-value: #334155;
+        --header-hover: #f1f5f9;
+        --header-icon-border: #bfdbfe;
+        /* Error categories. */
+        --cat-timeout-bg: #fff1e6;
+        --cat-timeout-fg: #c2410c;
+        --cat-email-bg: #e0f2fe;
+        --cat-email-fg: #0369a1;
+        --cat-assertion-bg: #f3e8ff;
+        --cat-assertion-fg: #7e22ce;
+        --cat-config-bg: #e0e7ff;
+        --cat-config-fg: #4338ca;
+        --cat-api-bg: #fee2e2;
+        --cat-api-fg: #b91c1c;
+        --cat-navigation-bg: #ccfbf1;
+        --cat-navigation-fg: #0f766e;
       }
       * {
         box-sizing: border-box;
@@ -102,52 +176,116 @@
       }
       /* Header */
       .header {
+        margin-bottom: 24px;
+        padding: 20px 24px 14px;
+        background: var(--bg-page);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      [data-theme="light"] .header {
+        --focus: #2563eb;
+      }
+      .header-top {
         display: flex;
         flex-wrap: wrap;
-        gap: 16px;
+        gap: 16px 24px;
         justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 24px;
+        align-items: center;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--divider);
+      }
+      .header-brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-width: 0;
+      }
+      .header-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        border: 1px solid var(--header-icon-border);
+        background: var(--bg-row-selected);
+        color: var(--link);
+      }
+      .header-logo .icon {
+        width: 26px;
+        height: 26px;
       }
       .header-title {
-        font-size: 24px;
+        font-size: 26px;
         font-weight: 600;
+        letter-spacing: -0.5px;
         margin: 0;
         line-height: 1.2;
+        color: var(--text-primary);
+      }
+      .header-title-sep {
+        font-weight: 400;
+        color: var(--header-separator);
       }
       .header-sub {
         font-size: 14px;
-        color: var(--text-secondary);
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--header-muted);
         margin: 4px 0 0;
       }
       .header-meta {
-        font-size: 12px;
-        color: var(--text-muted);
-        margin-top: 8px;
         display: flex;
         flex-wrap: wrap;
-        gap: 8px 16px;
+        gap: 4px 16px;
+        /* Item padding hangs outside, so the icons line up with the logo. */
+        margin: 10px -10px 0;
+        font-size: 13px;
+        color: var(--header-muted);
       }
-      .header-info,
-      .header-meta > span {
+      .header-meta:not(:has(.header-meta-item)) {
+        margin: 14px 0 6px;
+      }
+      .header-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
         min-width: 0;
         max-width: 100%;
+        padding: 6px 10px;
+        border-radius: 8px;
+        transition: background 150ms;
+      }
+      .header-meta-item:hover {
+        background: var(--header-hover);
+      }
+      .header-meta-item > .icon {
+        width: 16px;
+        height: 16px;
+      }
+      .header-meta-text {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-width: 0;
+      }
+      .header-meta-label {
+        font-size: 12px;
+        line-height: 1.4;
       }
       .header-meta strong {
+        font-size: 13px;
         font-weight: 500;
-        color: var(--text-primary);
-      }
-      .header-file {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        white-space: nowrap;
+        line-height: 1.4;
+        color: var(--header-value);
       }
       /* Middle truncation: the start shrinks, the file extension stays visible. */
       .file-name {
         display: inline-flex;
         min-width: 0;
-        max-width: 220px;
+        max-width: min(220px, 100%);
         border-radius: 4px;
         white-space: pre;
       }
@@ -498,7 +636,7 @@
         color: var(--fail-fg);
       }
       .history-float-tip .hist-skip {
-        color: var(--skip-fg);
+        color: var(--skip-badge-fg);
       }
       /* Tabs */
       .tabs {
@@ -625,7 +763,7 @@
         gap: 8px;
         width: 100%;
         height: 36px;
-        padding: 0 10px 0 12px;
+        padding: 0 12px;
         border-radius: 8px;
         border: 1px solid var(--border);
         background: var(--bg-card);
@@ -648,9 +786,17 @@
         background: var(--bg-elevated);
       }
       .custsel-chevron {
-        font-size: 11px;
-        color: var(--text-muted);
-        transition: transform 120ms;
+        width: 16px;
+        height: 16px;
+        color: var(--chevron);
+        pointer-events: none;
+        transition: transform 120ms, color 120ms;
+      }
+      .custsel-btn:hover .custsel-chevron {
+        color: var(--chevron-hover);
+      }
+      .custsel-btn:disabled .custsel-chevron {
+        color: var(--chevron-disabled);
       }
       .custsel.open .custsel-chevron {
         transform: rotate(180deg);
@@ -755,11 +901,57 @@
       }
       .badge {
         display: inline-block;
-        font-size: 11px;
+        font-size: 12px;
         font-weight: 600;
-        padding: 2px 8px;
-        border-radius: 6px;
+        line-height: 1.4;
+        padding: 3px 8px;
+        border-radius: 5px;
         text-transform: capitalize;
+        background: var(--neutral-bg);
+        color: var(--neutral-fg);
+      }
+      .badge--passed {
+        background: var(--pass-bg);
+        color: var(--pass-badge-fg);
+      }
+      .badge--failed {
+        background: var(--fail-bg);
+        color: var(--fail-badge-fg);
+      }
+      .badge--skipped {
+        background: var(--skip-bg);
+        color: var(--skip-badge-fg);
+      }
+      .badge--canceled {
+        color: var(--canceled-badge-fg);
+      }
+      .badge--timeout {
+        background: var(--cat-timeout-bg, var(--neutral-bg));
+        color: var(--cat-timeout-fg, var(--neutral-fg));
+      }
+      .badge--email {
+        background: var(--cat-email-bg, var(--neutral-bg));
+        color: var(--cat-email-fg, var(--neutral-fg));
+      }
+      .badge--assertion {
+        background: var(--cat-assertion-bg, var(--neutral-bg));
+        color: var(--cat-assertion-fg, var(--neutral-fg));
+      }
+      .badge--config {
+        background: var(--cat-config-bg, var(--neutral-bg));
+        color: var(--cat-config-fg, var(--neutral-fg));
+      }
+      .badge--api {
+        background: var(--cat-api-bg, var(--neutral-bg));
+        color: var(--cat-api-fg, var(--neutral-fg));
+      }
+      .badge--navigation {
+        background: var(--cat-navigation-bg, var(--neutral-bg));
+        color: var(--cat-navigation-fg, var(--neutral-fg));
+      }
+      .badge--streak {
+        text-transform: none;
+        white-space: nowrap;
       }
       .err-summary {
         font-size: 13px;
@@ -769,22 +961,6 @@
         -webkit-box-orient: vertical;
         overflow: hidden;
         margin-top: 4px;
-      }
-      .streak-pill {
-        font-size: 12px;
-        font-weight: 500;
-        padding: 2px 8px;
-        border-radius: 6px;
-        background: var(--neutral-bg);
-        color: var(--neutral-fg);
-      }
-      .streak-pill.amber {
-        background: var(--skip-bg);
-        color: var(--skip-fg);
-      }
-      .streak-pill.red {
-        background: var(--fail-bg);
-        color: var(--fail-fg);
       }
       .thumb-btn {
         background: var(--bg-elevated);
@@ -929,10 +1105,14 @@
         align-items: center;
         justify-content: center;
         padding: 24px;
-        background: rgba(0, 0, 0, 0.7);
+        background: var(--modal-backdrop);
         opacity: 0;
         pointer-events: none;
         transition: opacity 150ms;
+      }
+      /* Keeps the controls of closed modals out of the tab order. */
+      .modal:not(.open) {
+        visibility: hidden;
       }
       .modal.open {
         opacity: 1;
@@ -940,36 +1120,110 @@
       }
       .modal-inner {
         position: relative;
-        max-width: 96vw;
-        max-height: 92vh;
+        max-width: 95vw;
+        max-height: 90vh;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        padding: 12px 14px;
-        border-radius: 10px;
-        background: #0d1117;
+        border-radius: 12px;
+        background: var(--bg-card);
         border: 1px solid var(--border);
-        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+        box-shadow: var(--modal-shadow);
       }
-      .modal-caption {
-        font-size: 12px;
-        color: #94a3b8;
-        text-align: center;
-        width: 100%;
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .modal-head > div {
+        min-width: 0;
+      }
+      .modal-head h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--text-primary);
+      }
+      .modal-sub {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: var(--modal-muted);
+        overflow-wrap: anywhere;
+      }
+      .modal-sub:empty {
+        display: none;
+      }
+      .modal-x {
+        flex: none;
+        background: transparent;
+        color: var(--modal-muted);
+      }
+      .modal-x:hover {
+        background: var(--bg-row-hover);
+      }
+      .modal-x .icon {
+        width: 18px;
+        height: 18px;
+      }
+      /* Screenshot preview */
+      #modal {
+        padding: 0;
+      }
+      .shot-panel {
+        min-width: min(420px, 95vw);
+        overflow: hidden;
+      }
+      .shot-panel .modal-head {
+        flex: none;
+        align-items: center;
+        padding: 12px 12px 12px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .shot-stage {
+        flex: 0 1 auto;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: var(--bg-page);
+      }
+      .shot-foot {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 20px;
+        border-top: 1px solid var(--border);
+        font-size: 13px;
+      }
+      .shot-foot p {
+        margin: 0;
+        min-width: 0;
+        color: var(--modal-muted);
+      }
+      .shot-open {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+        color: var(--link);
+        font-weight: 500;
+        text-decoration: none;
+      }
+      .shot-open:hover {
+        text-decoration: underline;
       }
       .modal img {
         display: block;
-        max-width: 92vw;
-        max-height: 78vh;
+        /* 95vw / 90vh minus the panel's own header, footer, padding and borders. */
+        max-width: calc(95vw - 34px);
+        max-height: calc(90vh - 160px);
         width: auto;
         height: auto;
         object-fit: contain;
-        border-radius: 4px;
-        border: 1px solid #30363d;
-        background-color: #1e293b;
-        background-image: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%);
-        background-size: 16px 16px;
       }
       .modal img.loading {
         min-width: 240px;
@@ -989,8 +1243,8 @@
         padding: 2px;
         border-radius: 6px;
         border: 1px solid var(--border);
-        background-color: #1e293b;
-        background-image: repeating-conic-gradient(#334155 0% 25%, #1e293b 0% 50%);
+        background-color: var(--checker-a);
+        background-image: repeating-conic-gradient(var(--checker-b) 0% 25%, var(--checker-a) 0% 50%);
         background-size: 10px 10px;
         min-width: 48px;
         min-height: 36px;
@@ -1067,12 +1321,12 @@
         line-height: 1.35;
       }
       .jira-fix-modal-body {
-        margin-top: 12px;
+        margin-top: 20px;
         overflow-y: auto;
-        max-height: 50vh;
+        min-height: 0;
       }
       .jira-fix-modal-section + .jira-fix-modal-section {
-        margin-top: 14px;
+        margin-top: 20px;
       }
       .jira-fix-modal-section h4 {
         margin: 0 0 8px;
@@ -1111,32 +1365,36 @@
         font-variant-numeric: tabular-nums;
       }
       .modal-inner.modal-panel {
-        align-items: stretch;
-        width: min(440px, 92vw);
+        width: min(520px, 100%);
         max-height: 80vh;
+        padding: 24px;
         overflow: hidden;
       }
       .modal-panel h3 {
         margin: 0;
-        font-size: 16px;
+        font-size: 18px;
         font-weight: 600;
         color: var(--text-primary);
       }
       .jira-fix-modal-list {
         list-style: none;
-        margin: 12px 0 0;
+        margin: 0;
         padding: 0;
-        overflow-y: auto;
-        max-height: 50vh;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 12px;
       }
       .jira-fix-modal-list li {
-        padding: 10px 12px;
+        padding: 14px;
         border-radius: 8px;
         border: 1px solid var(--border);
-        background: var(--bg-card);
+        background: var(--modal-card-bg);
+      }
+      .jira-fix-modal-task {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
       }
       .jira-fix-modal-list a {
         color: var(--link);
@@ -1148,22 +1406,30 @@
         text-decoration: underline;
       }
       .jira-fix-modal-summary {
-        margin: 4px 0 0;
-        font-size: 12px;
-        color: var(--text-secondary);
-        line-height: 1.35;
+        margin: 6px 0 0;
+        font-size: 13px;
+        color: var(--modal-card-text);
+        line-height: 1.45;
+      }
+      .jira-fix-modal-summary:empty {
+        display: none;
       }
       .modal-panel-actions {
         display: flex;
         justify-content: flex-end;
-        margin-top: 14px;
-        padding-top: 12px;
+        margin-top: 20px;
+        padding-top: 16px;
         border-top: 1px solid var(--border);
       }
-      /* Clear all data confirmation */
-      #clear-modal:not(.open) {
-        visibility: hidden;
+      .modal-panel-actions .btn-secondary {
+        background: var(--modal-btn-bg);
+        border-color: var(--modal-btn-border);
+        color: var(--modal-btn-fg);
       }
+      .modal-panel-actions .btn-secondary:hover:not(:disabled) {
+        background: var(--bg-row-hover);
+      }
+      /* Clear all data confirmation */
       .modal-inner.clear-panel {
         width: min(520px, 100%);
         max-height: calc(100vh - 48px);
@@ -1247,11 +1513,6 @@
         margin-top: 0;
         padding-top: 16px;
       }
-      .shot-open {
-        font-size: 11px;
-        color: var(--link);
-        margin-left: 4px;
-      }
       .toast {
         position: fixed;
         bottom: 24px;
@@ -1292,33 +1553,41 @@
       <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M10 11v6" /><path d="M14 11v6" /></symbol>
       <symbol id="i-warning" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
-      <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
+      <symbol id="i-file-archive" viewBox="0 0 24 24"><path d="M10 12v-1" /><path d="M10 18v-2" /><path d="M10 7V6" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 .274 1.01" /><circle cx="10" cy="20" r="2" /></symbol>
       <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
       <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
     </svg>
     <div class="page">
       <header class="header">
-        <div class="header-info">
-          <h1 class="header-title">JMWE</h1>
-          <p class="header-sub">QA Automation Dashboard</p>
-          <div class="header-meta" id="header-meta">Loading…</div>
+        <div class="header-top">
+          <div class="header-brand">
+            <span class="header-logo"><svg class="icon" aria-hidden="true"><use href="#i-activity" /></svg></span>
+            <div>
+              <h1 class="header-title">JMWE <span class="header-title-sep">/</span> QA Dashboard</h1>
+              <p class="header-sub">Automated test monitoring &amp; execution insights</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <input type="file" id="import-file" accept=".zip,.gz,.tgz,application/zip,application/gzip,application/x-gzip,*/*" />
+            <button type="button" class="btn btn-primary btn-loadable" id="btn-import">
+              <span class="btn-face btn-face-idle"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>Import report</span>
+              <span class="btn-face btn-face-busy"><span class="spinner" aria-hidden="true"></span>Importing report...</span>
+            </button>
+            <a class="btn btn-secondary" id="pw-link" href="#" target="_blank" rel="noopener">Playwright report ↗</a>
+            <button type="button" class="btn btn-secondary btn-loadable" id="btn-jira-sync" title="Refresh Jira ticket for fix (read-only)">
+              <span class="btn-face btn-face-idle"><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg>Sync data from Jira</span>
+              <span class="btn-face btn-face-busy"><span class="spinner" aria-hidden="true"></span>Syncing with Jira...</span>
+            </button>
+            <button type="button" class="btn btn-danger" id="btn-clear" aria-haspopup="dialog">
+              Clear all data
+            </button>
+            <button type="button" class="btn btn-secondary icon-btn" id="btn-theme" aria-label="Toggle theme">◐</button>
+          </div>
         </div>
-        <div class="header-actions">
-          <input type="file" id="import-file" accept=".zip,.gz,.tgz,application/zip,application/gzip,application/x-gzip,*/*" />
-          <button type="button" class="btn btn-primary btn-loadable" id="btn-import">
-            <span class="btn-face btn-face-idle"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>Import report</span>
-            <span class="btn-face btn-face-busy"><span class="spinner" aria-hidden="true"></span>Importing report...</span>
-          </button>
-          <a class="btn btn-secondary" id="pw-link" href="#" target="_blank" rel="noopener">Playwright report ↗</a>
-          <button type="button" class="btn btn-secondary btn-loadable" id="btn-jira-sync" title="Refresh Jira ticket for fix (read-only)">
-            <span class="btn-face btn-face-idle"><svg class="icon" aria-hidden="true"><use href="#i-refresh" /></svg>Sync data from Jira</span>
-            <span class="btn-face btn-face-busy"><span class="spinner" aria-hidden="true"></span>Syncing with Jira...</span>
-          </button>
-          <button type="button" class="btn btn-danger" id="btn-clear" aria-haspopup="dialog">
-            Clear all data
-          </button>
-          <button type="button" class="btn btn-secondary icon-btn" id="btn-theme" aria-label="Toggle theme">◐</button>
-        </div>
+        <div class="header-meta" id="header-meta">Loading…</div>
       </header>
 
       <section class="metrics" id="metrics"></section>
@@ -1357,18 +1626,38 @@
       <div class="drawer-body" id="drawer-body"></div>
     </aside>
 
-    <div class="modal" id="modal" role="dialog" aria-label="Screenshot">
-      <div class="modal-inner" id="modal-inner">
-        <img id="modal-img" alt="Test screenshot" class="loading" />
-        <p class="modal-caption" id="modal-caption">Loading screenshot…</p>
-        <a href="#" id="modal-open-tab" class="shot-open" target="_blank" rel="noopener">Open image in new tab</a>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-inner shot-panel" id="modal-inner">
+        <div class="modal-head">
+          <div>
+            <h3 id="modal-title">Screenshot preview</h3>
+            <p class="modal-sub" id="modal-test-key"></p>
+          </div>
+          <button type="button" class="btn icon-btn modal-x" id="modal-close" aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <div class="shot-stage">
+          <img id="modal-img" alt="Test screenshot" class="loading" />
+        </div>
+        <div class="shot-foot">
+          <p id="modal-caption">Loading screenshot…</p>
+          <a href="#" id="modal-open-tab" class="shot-open" target="_blank" rel="noopener">Open image in new tab<svg class="icon" aria-hidden="true"><use href="#i-external" /></svg></a>
+        </div>
       </div>
     </div>
 
     <div class="modal" id="jira-fix-modal" role="dialog" aria-labelledby="jira-fix-modal-title" aria-modal="true">
       <div class="modal-inner modal-panel">
-        <h3 id="jira-fix-modal-title">Completed or canceled fix tasks</h3>
-        <p class="modal-caption" id="jira-fix-modal-sub" style="text-align: left; margin-top: 6px"></p>
+        <div class="modal-head">
+          <div>
+            <h3 id="jira-fix-modal-title">Completed or canceled fix tasks</h3>
+            <p class="modal-sub" id="jira-fix-modal-sub"></p>
+          </div>
+          <button type="button" class="btn icon-btn modal-x" id="jira-fix-modal-x" aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>
+        </div>
         <div id="jira-fix-modal-body" class="jira-fix-modal-body"></div>
         <div class="modal-panel-actions">
           <button type="button" class="btn btn-secondary" id="jira-fix-modal-close">Close</button>
@@ -1476,6 +1765,15 @@
         return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
       }
 
+      /** Header style: "Dec 29, 2026 · 8:20 PM". */
+      function formatHeaderWhen(isoOrMs) {
+        if (isoOrMs == null) return "—";
+        const d = new Date(isoOrMs);
+        if (Number.isNaN(d.getTime())) return String(isoOrMs);
+        const date = d.toLocaleDateString(undefined, { dateStyle: "medium" });
+        return `${date} · ${d.toLocaleTimeString(undefined, { timeStyle: "short" })}`;
+      }
+
       function formatHistoryStamp(isoOrMs) {
         if (isoOrMs == null) return { date: "—", time: "" };
         const d = typeof isoOrMs === "number" ? new Date(isoOrMs) : new Date(isoOrMs);
@@ -1499,7 +1797,7 @@
         return `<div class="custsel" data-filter-id="${esc(id)}">
           <button type="button" class="custsel-btn" aria-haspopup="listbox" aria-expanded="false">
             <span class="custsel-label">${esc(cur.label)}</span>
-            <span class="custsel-chevron" aria-hidden="true">▾</span>
+            <svg class="icon custsel-chevron" aria-hidden="true"><use href="#i-chevron-down" /></svg>
           </button>
           <ul class="custsel-list" role="listbox" hidden>
             ${options
@@ -1626,11 +1924,24 @@
       function renderHeader() {
         const run = DATA.currentRun || {};
         const stats = run.stats || {};
-        const lastRun = formatWhen(run.startTime) !== "—" ? formatWhen(run.startTime) : formatWhen(DATA.generatedAt);
-        $("header-meta").innerHTML = `
-          <span title="Run id: ${esc(run.id || "")}">Last run: <strong>${esc(lastRun)}</strong></span>
-          <span>Data refreshed: <strong>${esc(formatWhen(DATA.generatedAt))}</strong></span>
-          <span class="header-file"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>Last imported file: <strong class="file-name" id="last-file" tabindex="0"><span class="file-name-start"></span><span class="file-name-end"></span></strong></span>`;
+        const metaItem = (icon, label, valueHtml, attrs = "") => `
+          <div class="header-meta-item"${attrs}>
+            <svg class="icon" aria-hidden="true"><use href="#${icon}" /></svg>
+            <div class="header-meta-text"><span class="header-meta-label">${label}</span>${valueHtml}</div>
+          </div>`;
+        $("header-meta").innerHTML =
+          metaItem(
+            "i-clock",
+            "Last execution",
+            `<strong>${esc(formatHeaderWhen(run.startTime ?? DATA.generatedAt))}</strong>`,
+            ` title="Run id: ${esc(run.id || "")}"`,
+          ) +
+          metaItem("i-refresh", "Last sync", `<strong>${esc(formatHeaderWhen(DATA.generatedAt))}</strong>`) +
+          metaItem(
+            "i-file-archive",
+            "Imported report",
+            `<strong class="file-name" id="last-file" tabindex="0"><span class="file-name-start"></span><span class="file-name-end"></span></strong>`,
+          );
         // Set through the DOM: file names may contain quotes, which esc() does not escape.
         const fileName = importedFileName(run.label);
         const chars = Array.from(fileName);
@@ -1695,7 +2006,7 @@
           <div class="dist-bar" role="img" aria-label="Distribution of test results">
             <div class="dist-seg" style="width:${pct(p)}%;background:var(--pass-fg)" title="Passed ${p} (${pct(p)}%)"></div>
             <div class="dist-seg" style="width:${pct(f)}%;background:var(--fail-fg)" title="Failed ${f} (${pct(f)}%)"></div>
-            <div class="dist-seg" style="width:${pct(sk)}%;background:var(--skip-fg)" title="Skipped ${sk} (${pct(sk)}%)"></div>
+            <div class="dist-seg" style="width:${pct(sk)}%;background:var(--skip-bar)" title="Skipped ${sk} (${pct(sk)}%)"></div>
           </div>
           <div class="dist-legend">
             <span><span class="dist-dot" style="background:var(--pass-fg)"></span>Passed ${p} (${pct(p)}%)</span>
@@ -1728,7 +2039,7 @@
               <div class="history-stack" aria-label="Import ${imported}: ${p} passed, ${f} failed, ${sk} skipped">
                 <span style="height:${hp}px;background:var(--pass-fg)"></span>
                 <span style="height:${hf}px;background:var(--fail-fg)"></span>
-                <span style="height:${hsk}px;background:var(--skip-fg)"></span>
+                <span style="height:${hsk}px;background:var(--skip-bar)"></span>
               </div>
               <div class="history-label">
                 <span class="history-date">${esc(stamp.date)}</span>
@@ -1964,28 +2275,33 @@
         return copy;
       }
 
-      function prevLabel(t) {
-        if (t.failedInPreviousRun === true) return `<span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>`;
-        if (t.failedInPreviousRun === false) return `<span class="badge" style="background:var(--pass-bg);color:var(--pass-fg)">Not failed</span>`;
-        return `<span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">Unknown</span>`;
+      /** Shared badge. `tone` is a .badge--* suffix; without one the badge is neutral. */
+      function badge(label, tone = "") {
+        return `<span class="badge${tone ? ` badge--${tone}` : ""}">${esc(label)}</span>`;
+      }
+
+      const ERROR_CATEGORY_TONES = {
+        Timeout: "timeout",
+        "Email delivery": "email",
+        Assertion: "assertion",
+        Configuration: "config",
+        "API error": "api",
+        Navigation: "navigation",
+      };
+
+      /** `false` only means "did not fail" (it may have been skipped), so it is never shown as Passed. */
+      function prevRunBadge(t, prefix = "") {
+        if (t.failedInPreviousRun === true) return badge(`${prefix}Failed`, "failed");
+        if (t.failedInPreviousRun === false) return badge(`${prefix}Not failed`);
+        return badge(`${prefix}Unknown`);
       }
 
       function errorCategoryBadge(category) {
-        const c = category || "Unknown";
-        return `<span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">${esc(c)}</span>`;
+        return badge(category || "Unknown", ERROR_CATEGORY_TONES[category]);
       }
 
       function skipCategoryBadge(category) {
-        const c = category || "Unknown";
-        return `<span class="badge" style="background:var(--skip-bg);color:var(--skip-fg)">${esc(c)}</span>`;
-      }
-
-      function prevRunDrawerBadge(t) {
-        if (t.failedInPreviousRun === true)
-          return `<span class="badge" style="background:var(--neutral-bg);color:var(--fail-fg)">Previous failed</span>`;
-        if (t.failedInPreviousRun === false)
-          return `<span class="badge" style="background:var(--pass-bg);color:var(--pass-fg)">New failure</span>`;
-        return `<span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">Previous unknown</span>`;
+        return badge(category || "Unknown", "skipped");
       }
 
       function drawerOverviewMeta(category, summary, { showCategory = true } = {}) {
@@ -2018,14 +2334,14 @@
       }
 
       function streakHtml(n) {
-        const c = n >= 3 ? "red" : n === 2 ? "amber" : "";
-        return `<span class="streak-pill ${c}" title="Consecutive failed executions">${n} runs</span>`;
+        const tone = n >= 3 ? " badge--failed" : n === 2 ? " badge--skipped" : "";
+        return `<span class="badge badge--streak${tone}" title="Consecutive failed executions">${n} run${n === 1 ? "" : "s"}</span>`;
       }
 
-      function shotCell(url) {
+      function shotCell(url, testCaseKey) {
         if (!url) return '<span style="color:var(--text-muted)">—</span>';
         const src = assetUrl(url);
-        return `<button type="button" class="thumb-btn" data-shot="${esc(src)}" aria-label="View screenshot"><span class="img-frame"><img src="${esc(src)}" alt="Screenshot thumbnail" loading="lazy" /></span></button>`;
+        return `<button type="button" class="thumb-btn" data-shot="${esc(src)}" data-test-key="${esc(testCaseKey)}" aria-label="View screenshot"><span class="img-frame"><img src="${esc(src)}" alt="Screenshot thumbnail" loading="lazy" /></span></button>`;
       }
 
       function jiraFixColHeader() {
@@ -2078,11 +2394,6 @@
         return pools.find((r) => r.testCaseKey === testCaseKey)?.jiraFix;
       }
 
-      function closedStatusBadgeStyle(status) {
-        if (status === "Done") return "background:var(--pass-bg);color:var(--pass-fg)";
-        return "background:var(--neutral-bg);color:var(--neutral-fg)";
-      }
-
       function jiraFixOpenTasks(jf) {
         const open = [...(jf.openTasks || [])];
         if (!open.length && jf.hasOpenFixTask && jf.fixTaskKey) {
@@ -2114,12 +2425,11 @@
       function jiraFixYesBadge(jf, testCaseKey) {
         const open = jiraFixOpenTasks(jf);
         const tip = jiraFixYesTooltip(open.length);
-        const style = "background:var(--pass-bg);color:var(--pass-fg)";
-        const base = `badge jira-fix-badge jira-fix-badge--yes`;
+        const base = `badge badge--passed jira-fix-badge jira-fix-badge--yes`;
         if (open.length === 1) {
           const task = open[0];
           const href = task.url || `https://appfire.atlassian.net/browse/${task.key}`;
-          return `<a href="${esc(href)}" class="${base} jira-fix-badge--link" style="${style}" data-stop data-tip="${esc(tip)}" target="_blank" rel="noopener" aria-label="${esc(tip)}">Yes</a>`;
+          return `<a href="${esc(href)}" class="${base} jira-fix-badge--link" data-stop data-tip="${esc(tip)}" target="_blank" rel="noopener" aria-label="${esc(tip)}">Yes</a>`;
         }
         const items = open
           .map(
@@ -2130,7 +2440,7 @@
           )
           .join("");
         return `<span class="jira-fix-yes-wrap">
-          <button type="button" class="${base} jira-fix-badge--menu" style="${style}" data-stop data-test-key="${esc(testCaseKey)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}" aria-haspopup="menu" aria-expanded="false">Yes</button>
+          <button type="button" class="${base} jira-fix-badge--menu" data-stop data-test-key="${esc(testCaseKey)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}" aria-haspopup="menu" aria-expanded="false">Yes</button>
           <ul class="jira-fix-open-list" hidden role="menu">${items}</ul>
         </span>`;
       }
@@ -2140,25 +2450,27 @@
         const yes = !!jf.hasOpenFixTask;
         const closed = jf.closedTasks || [];
         const closedN = closed.length || jf.closedCount || 0;
-        let badge;
+        let fixBadge;
         if (yes && jf.configured !== false) {
-          badge = jiraFixYesBadge(jf, t.testCaseKey);
+          fixBadge = jiraFixYesBadge(jf, t.testCaseKey);
         } else {
           const tip = jiraFixNoTooltip(closedN, jf.configured);
-          badge = `<span class="badge jira-fix-badge jira-fix-badge--no" style="background:var(--fail-bg);color:var(--fail-fg)" data-tip="${esc(tip)}" tabindex="0" role="status" aria-label="${esc(tip)}">No</span>`;
+          fixBadge = `<span class="badge badge--failed jira-fix-badge jira-fix-badge--no" data-tip="${esc(tip)}" tabindex="0" role="status" aria-label="${esc(tip)}">No</span>`;
         }
         let history = "";
         if (closedN > 0 && jf.configured !== false) {
           const tip = `View ${closedN} completed or canceled task${closedN === 1 ? "" : "s"}`;
           history = `<button type="button" class="jira-fix-history" data-stop data-test-key="${esc(t.testCaseKey)}" title="${esc(tip)}" aria-label="${esc(tip)}">${JIRA_HISTORY_ICON}<span class="jira-fix-history-count">${closedN}</span></button>`;
         }
-        return `<div class="jira-fix-cell">${badge}${history}</div>`;
+        return `<div class="jira-fix-cell">${fixBadge}${history}</div>`;
       }
 
       function jiraFixClosedTaskItem(task) {
         return `<li>
-            <a href="${esc(task.url)}" target="_blank" rel="noopener">${esc(task.key)}</a>
-            <span class="badge" style="${closedStatusBadgeStyle(task.status)};margin-left:6px;font-size:10px">${esc(task.status)}</span>
+            <div class="jira-fix-modal-task">
+              <a href="${esc(task.url)}" target="_blank" rel="noopener">${esc(task.key)}</a>
+              ${badge(task.status, task.status === "Done" ? "passed" : "canceled")}
+            </div>
             <p class="jira-fix-modal-summary">${esc(task.summary || "")}</p>
           </li>`;
       }
@@ -2174,12 +2486,12 @@
         const sections = [];
         if (done.length) {
           sections.push(
-            `<section class="jira-fix-modal-section"><h4>Done</h4><ul class="jira-fix-modal-list">${done.map(jiraFixClosedTaskItem).join("")}</ul></section>`,
+            `<section class="jira-fix-modal-section"><h4>Done (${done.length})</h4><ul class="jira-fix-modal-list">${done.map(jiraFixClosedTaskItem).join("")}</ul></section>`,
           );
         }
         if (canceled.length) {
           sections.push(
-            `<section class="jira-fix-modal-section"><h4>Canceled</h4><ul class="jira-fix-modal-list">${canceled.map(jiraFixClosedTaskItem).join("")}</ul></section>`,
+            `<section class="jira-fix-modal-section"><h4>Canceled (${canceled.length})</h4><ul class="jira-fix-modal-list">${canceled.map(jiraFixClosedTaskItem).join("")}</ul></section>`,
           );
         }
         $("jira-fix-modal-body").innerHTML = sections.join("");
@@ -2328,12 +2640,12 @@
         const { category, summary } = classifyError(errMsg);
         return `<tr class="data-row" data-idx="${idx}" data-mode="${mode}">
           <td>${tcCell(t)}</td>
-          <td><span class="badge" style="background:var(--neutral-bg);color:var(--neutral-fg)">${esc(category)}</span>
+          <td>${errorCategoryBadge(category)}
             <div class="err-summary">${esc(summary)}</div></td>
-          ${mode === "failed" ? `<td>${prevLabel(t)}</td>` : ""}
+          ${mode === "failed" ? `<td>${prevRunBadge(t)}</td>` : ""}
           <td>${streakHtml(t.consecutiveFailures ?? 0)}</td>
           ${mode === "verify" ? `<td>${jiraFixCell(t)}</td>` : ""}
-          <td>${shotCell(t.screenshotUrl)}</td>
+          <td>${shotCell(t.screenshotUrl, t.testCaseKey)}</td>
           <td class="chev">›</td></tr>`;
       }
 
@@ -2343,7 +2655,7 @@
         return `<tr class="data-row" data-mode="skipped" data-idx="${idx}">
           <td>${tcCell(t)}</td>
           <td style="color:${reason.startsWith("No skip") ? "var(--text-muted)" : "inherit"}">${esc(reason)}</td>
-          <td><span class="badge" style="background:var(--skip-bg);color:var(--skip-fg)">${esc(cat)}</span></td>
+          <td>${skipCategoryBadge(cat)}</td>
           <td>${jiraFixCell(t)}</td>
           <td class="chev">›</td></tr>`;
       }
@@ -2365,7 +2677,7 @@
         document.querySelectorAll(".thumb-btn").forEach((btn) => {
           btn.addEventListener("click", (e) => {
             e.stopPropagation();
-            openModal(btn.dataset.shot);
+            openModal(btn.dataset.shot, btn.dataset.testKey);
           });
         });
         document.querySelectorAll(".jira-fix-history").forEach((btn) => {
@@ -2379,17 +2691,18 @@
         bindJiraFixOpenMenus();
       }
 
-      function openModal(url) {
+      function openModal(url, testCaseKey) {
         const src = assetUrl(url) || url;
         const img = $("modal-img");
         const cap = $("modal-caption");
+        $("modal-test-key").textContent = testCaseKey || "";
         $("modal-open-tab").href = src;
         img.classList.add("loading");
         img.classList.remove("broken");
         cap.textContent = "Loading screenshot…";
         img.onload = () => {
           img.classList.remove("loading");
-          cap.textContent = `Screenshot ${img.naturalWidth}×${img.naturalHeight} — click outside to close`;
+          cap.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
         };
         img.onerror = () => {
           img.classList.remove("loading");
@@ -2430,7 +2743,7 @@
             section(
               "Overview",
               `<p class="drawer-status-row">
-                <span class="badge" style="background:var(--skip-bg);color:var(--skip-fg)">Skipped</span>
+                ${badge("Skipped", "skipped")}
               </p>
               ${drawerSkippedMeta(skipCat, reason)}`,
             ) + section("Quick actions", quickActions(key, pw, t.jiraFix));
@@ -2443,14 +2756,14 @@
           const verify = mode === "verify";
           const overviewHtml = verify
             ? `<p class="drawer-status-row">
-              <span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
+              ${badge("Failed", "failed")}
               ${streakHtml(t.consecutiveFailures ?? 0)}
             </p>
             ${drawerOverviewMeta(category, summary)}`
             : `<p class="drawer-status-row">
-              <span class="badge" style="background:var(--fail-bg);color:var(--fail-fg)">Failed</span>
+              ${badge("Failed", "failed")}
               ${streakHtml(t.consecutiveFailures ?? 0)}
-              ${prevRunDrawerBadge(t)}
+              ${prevRunBadge(t, "Previous: ")}
             </p>
             ${drawerOverviewMeta(category, summary)}`;
           body.innerHTML =
@@ -2480,7 +2793,7 @@
           }
           const dimg = $("drawer-shot")?.querySelector("img");
           bindImage(dimg);
-          $("drawer-shot")?.addEventListener("click", () => openModal(t.screenshotUrl));
+          $("drawer-shot")?.addEventListener("click", () => openModal(t.screenshotUrl, key));
         }
         $("overlay").classList.add("open");
         $("drawer").classList.add("open");
@@ -2709,6 +3022,8 @@
       $("jira-fix-modal").addEventListener("click", (e) => {
         if (e.target === $("jira-fix-modal")) closeJiraFixHistoryModal();
       });
+      $("modal-close").addEventListener("click", closeModal);
+      $("jira-fix-modal-x").addEventListener("click", closeJiraFixHistoryModal);
       $("jira-fix-modal-close").addEventListener("click", closeJiraFixHistoryModal);
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
