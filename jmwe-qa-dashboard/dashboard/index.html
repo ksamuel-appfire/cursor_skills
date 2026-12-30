@@ -72,6 +72,8 @@
         --header-value: #e2e8f0;
         --header-hover: #161b22;
         --header-icon-border: #1e40af;
+        --chart-pass: #34d399;
+        --metric-total-icon: #cbd5e1;
         --cat-timeout-bg: #431407;
         --cat-timeout-fg: #fb923c;
         --cat-email-bg: #082f49;
@@ -136,6 +138,8 @@
         --header-value: #334155;
         --header-hover: #f1f5f9;
         --header-icon-border: #bfdbfe;
+        --chart-pass: #059669;
+        --metric-total-icon: #475569;
         /* Error categories. */
         --cat-timeout-bg: #fff1e6;
         --cat-timeout-fg: #c2410c;
@@ -413,11 +417,15 @@
       /* Metrics */
       .metrics {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
         gap: 16px;
         margin-bottom: 24px;
       }
       .metric-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
         background: var(--bg-card);
         border: 1px solid var(--border);
         border-radius: 12px;
@@ -455,16 +463,27 @@
         background: var(--bg-card);
         border: 1px solid var(--border);
         border-radius: 12px;
-        padding: 16px 20px;
+        padding: 20px;
         margin-bottom: 24px;
+      }
+      .dist-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .dist-total {
+        flex: none;
+        font-size: 13px;
+        color: var(--header-muted);
       }
       .dist-bar {
         display: flex;
-        height: 10px;
-        border-radius: 6px;
+        height: 12px;
+        border-radius: 999px;
         overflow: hidden;
         background: var(--bg-elevated);
-        margin: 12px 0;
+        margin: 16px 0 12px;
       }
       .dist-seg {
         min-width: 2px;
@@ -473,9 +492,12 @@
       .dist-legend {
         display: flex;
         flex-wrap: wrap;
-        gap: 16px 24px;
+        gap: 6px 20px;
         font-size: 12px;
         color: var(--text-secondary);
+      }
+      .dist-legend strong {
+        font-weight: 600;
       }
       .dist-dot {
         display: inline-block;
@@ -484,19 +506,17 @@
         border-radius: 50%;
         margin-right: 6px;
       }
-      /* History chart */
+      /* Execution history */
       .history-panel {
+        position: relative;
         background: var(--bg-card);
         border: 1px solid var(--border);
         border-radius: 12px;
         margin-bottom: 24px;
-        overflow: visible;
       }
       .history-panel summary {
-        padding: 14px 20px;
+        padding: 20px;
         cursor: pointer;
-        font-weight: 600;
-        font-size: 14px;
         list-style: none;
         display: flex;
         justify-content: space-between;
@@ -508,91 +528,226 @@
       .history-panel summary::-webkit-details-marker {
         display: none;
       }
-      .history-panel summary:hover {
+      .history-panel:not([open]) summary:hover {
         background: var(--bg-elevated);
       }
-      .history-panel summary:focus-visible {
+      .history-panel summary:focus-visible,
+      .history-col:focus-visible {
         outline: 2px solid var(--focus);
         outline-offset: 2px;
       }
-      .history-title,
-      .history-toggle {
+      .panel-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .icon-tile {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        justify-content: center;
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: var(--bg-row-selected);
+        color: var(--link);
       }
-      .history-title .icon {
-        width: 16px;
-        height: 16px;
-        color: var(--text-secondary);
+      .icon-tile .icon {
+        width: 20px;
+        height: 20px;
       }
-      .history-toggle {
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--text-secondary);
+      .panel-title,
+      .panel-sub {
+        display: block;
+        line-height: 1.4;
       }
-      .history-panel summary:hover .history-toggle {
+      .panel-title {
+        font-size: 16px;
+        font-weight: 600;
         color: var(--text-primary);
       }
-      .history-toggle .icon {
+      .panel-sub {
+        font-size: 13px;
+        color: var(--header-muted);
+      }
+      .history-chevron {
         width: 16px;
         height: 16px;
+        color: var(--chevron);
         transition: transform 150ms;
       }
-      .history-panel[open] .history-toggle .icon {
+      .history-panel summary:hover .history-chevron {
+        color: var(--chevron-hover);
+      }
+      .history-panel[open] .history-chevron {
         transform: rotate(180deg);
       }
-      .history-scroll {
-        overflow-x: auto;
-        padding: 12px 20px 16px;
-      }
-      .history-bars {
-        display: flex;
-        gap: 12px;
-        align-items: flex-end;
-        padding: 4px 0 0;
-        min-height: 118px;
-      }
-      .history-col {
-        flex: 0 0 auto;
-        min-width: 52px;
-        text-align: center;
-        font-size: 10px;
-        color: var(--text-muted);
-        position: relative;
-      }
-      .history-stack {
-        display: flex;
-        flex-direction: column-reverse;
-        height: 88px;
-        width: 36px;
-        margin: 0 auto 8px;
-        border-radius: 6px;
-        overflow: hidden;
-        background: var(--bg-elevated);
-        cursor: default;
-        border: 1px solid var(--border);
-      }
-      .history-stack span {
-        width: 100%;
-        min-height: 1px;
-      }
-      .history-label {
+      .history-body {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 24px;
+        padding: 4px 20px 20px;
+      }
+      /* Sits beside the chevron, but outside <summary>, so using it never toggles the section. */
+      .history-range {
+        position: absolute;
+        top: 20px;
+        right: 52px;
+      }
+      .history-panel[open] .panel-head {
+        margin-right: 164px;
+      }
+      @media (max-width: 640px) {
+        .history-range {
+          position: static;
+        }
+        .history-panel[open] .panel-head {
+          margin-right: 0;
+        }
+      }
+      .history-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px 24px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+      .history-stat-label,
+      .history-stat-note {
+        font-size: 13px;
+        color: var(--header-muted);
+      }
+      .history-stat-value {
+        margin: 2px 0 4px;
+        font-size: 24px;
+        font-weight: 600;
         line-height: 1.25;
-        max-width: 72px;
-        margin: 0 auto;
+        color: var(--text-primary);
       }
-      .history-label .history-date {
+      .history-stat-note {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+      }
+      .history-stat-note.better {
+        color: var(--pass-fg);
+      }
+      .history-stat-note.worse {
+        color: var(--fail-fg);
+      }
+      .history-legend {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 4px 16px;
+        margin-bottom: 16px;
+        font-size: 12px;
+        color: var(--header-muted);
+      }
+      .history-chart {
+        --plot-height: 190px;
+        display: flex;
+        gap: 12px;
+      }
+      .history-axis {
+        position: relative;
+        flex: none;
+        height: var(--plot-height);
+        margin-top: 8px;
+        font-size: 11px;
+        line-height: 1;
+        text-align: right;
+        color: var(--header-muted);
+        font-variant-numeric: tabular-nums;
+      }
+      /* In-flow copy of the widest label, so the axis is as wide as it needs to be. */
+      .history-axis-sizer {
+        visibility: hidden;
+      }
+      .history-axis-tick {
+        position: absolute;
+        right: 0;
+        transform: translateY(50%);
+      }
+      .history-scroll {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        padding: 8px 0 4px;
+      }
+      .history-plot {
+        position: relative;
+        display: flex;
+        min-width: min-content;
+      }
+      .history-grid {
+        position: absolute;
+        inset: 0 0 auto;
+        height: var(--plot-height);
+        pointer-events: none;
+      }
+      .history-grid span {
+        position: absolute;
+        left: 0;
+        right: 0;
+        border-top: 1px dashed var(--border);
+      }
+      .history-col {
+        position: relative;
+        flex: 1 0 52px;
+        border-radius: 6px;
+        text-align: center;
+      }
+      .history-bar-area {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        height: var(--plot-height);
+        margin-bottom: 10px;
+      }
+      .history-bar {
+        display: flex;
+        flex-direction: column-reverse;
+        width: 60%;
+        max-width: 56px;
+        border-radius: 4px 4px 0 0;
+        overflow: hidden;
+        transition: filter 150ms;
+      }
+      .history-col:hover .history-bar {
+        filter: brightness(1.08);
+      }
+      .history-bar span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-basis: 0;
+        min-height: 2px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #0f172a;
+      }
+      .history-no-data {
+        padding-bottom: 8px;
+        font-size: 11px;
+        color: var(--header-muted);
+      }
+      .history-date,
+      .history-time {
+        display: block;
+        line-height: 1.4;
+        white-space: nowrap;
+      }
+      .history-date {
+        font-size: 12px;
         font-weight: 500;
-        color: var(--text-secondary);
-        font-size: 10px;
+        color: var(--text-primary);
       }
-      .history-label .history-time {
-        font-size: 9px;
-        color: var(--text-muted);
+      .history-time {
+        font-size: 10px;
+        color: var(--header-muted);
       }
       .history-float-tip {
         position: fixed;
@@ -876,6 +1031,10 @@
         border-bottom: 1px solid var(--divider);
         vertical-align: top;
         min-height: 64px;
+      }
+      table.data .col-shot {
+        text-align: center;
+        vertical-align: middle;
       }
       table.data tr.data-row {
         cursor: pointer;
@@ -1553,10 +1712,20 @@
       <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M10 11v6" /><path d="M14 11v6" /></symbol>
       <symbol id="i-warning" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></symbol>
+      <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></symbol>
+      <symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8V4z" /><path d="M19 5v14" /></symbol>
+      <symbol id="i-chart-pie" viewBox="0 0 24 24"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" /><path d="M21.21 15.89A10 10 0 1 1 8 2.83" /></symbol>
       <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
       <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
       <symbol id="i-file-archive" viewBox="0 0 24 24"><path d="M10 12v-1" /><path d="M10 18v-2" /><path d="M10 7V6" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v16a2 2 0 0 0 .274 1.01" /><circle cx="10" cy="20" r="2" /></symbol>
-      <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M12 16v5" /><path d="M16 14v7" /><path d="M20 10v11" /><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /><path d="M4 18v3" /><path d="M8 14v7" /></symbol>
+      <symbol id="i-trend-up" viewBox="0 0 24 24"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></symbol>
+      <symbol id="i-trend-down" viewBox="0 0 24 24"><path d="M16 17h6v-6" /><path d="m22 17-8.5-8.5-5 5L2 7" /></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
       <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
       <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
     </svg>
@@ -1592,16 +1761,35 @@
 
       <section class="metrics" id="metrics"></section>
 
-      <section class="dist-panel" id="dist-panel" aria-label="Test distribution"></section>
+      <section class="dist-panel" id="dist-panel" aria-label="Execution breakdown"></section>
 
       <details class="history-panel" id="history-panel" hidden>
         <summary id="history-summary" aria-expanded="false">
-          <span class="history-title"><svg class="icon" aria-hidden="true"><use href="#i-history" /></svg>Execution history</span>
-          <!-- Visual only: the whole summary is the toggle, so a nested button would toggle twice. -->
-          <span class="history-toggle" aria-hidden="true"><span id="history-toggle-label">Expand</span><svg class="icon"><use href="#i-chevron-down" /></svg></span>
+          <span class="panel-head">
+            <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-chart" /></svg></span>
+            <span>
+              <span class="panel-title">Execution history</span>
+              <span class="panel-sub">Monitor test results across recent executions</span>
+            </span>
+          </span>
+          <svg class="icon history-chevron" aria-hidden="true"><use href="#i-chevron-down" /></svg>
         </summary>
-        <div class="history-scroll">
-          <div class="history-bars" id="history-bars"></div>
+        <div class="history-body">
+          <div class="history-range" id="history-range"></div>
+          <div class="history-stats" id="history-stats"></div>
+          <div>
+            <div class="history-legend">
+              <span><span class="dist-dot" style="background:var(--chart-pass)"></span>Passed</span>
+              <span><span class="dist-dot" style="background:var(--fail-fg)"></span>Failed</span>
+              <span><span class="dist-dot" style="background:var(--skip-bar)"></span>Skipped</span>
+            </div>
+            <div class="history-chart">
+              <div class="history-axis" id="history-axis" aria-hidden="true"></div>
+              <div class="history-scroll" id="history-scroll">
+                <div class="history-plot" id="history-plot"></div>
+              </div>
+            </div>
+          </div>
         </div>
       </details>
 
@@ -1714,7 +1902,7 @@
         "Percentage of tests that passed out of all passed and failed tests. Skipped tests are excluded.";
       let DATA = null;
       let activeTab = localStorage.getItem("jmwe-tab") || "failed";
-      const filters = { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: "streak-desc", skipCat: "" };
+      const filters = { search: "", errorCat: "", streak: "", prev: "", shot: "", fix: "", sort: "streak-desc", skipCat: "" };
       let custselDocBound = false;
       let jiraFixMenuDocBound = false;
 
@@ -1779,8 +1967,8 @@
         const d = typeof isoOrMs === "number" ? new Date(isoOrMs) : new Date(isoOrMs);
         if (Number.isNaN(d.getTime())) return { date: String(isoOrMs), time: "" };
         return {
-          date: d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
-          time: d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
+          date: d.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+          time: d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }),
         };
       }
 
@@ -1849,10 +2037,16 @@
               list.querySelectorAll("li").forEach((x) => x.classList.toggle("selected", x === li));
               wrap.querySelector(".custsel-label").textContent = li.textContent.trim();
               closeAllCustomSelects();
+              if (id === "h-range") {
+                historyRange = val;
+                renderHistoryRange();
+                return;
+              }
               if (id === "f-err") filters.errorCat = val;
               else if (id === "f-streak") filters.streak = val;
               else if (id === "f-prev") filters.prev = val;
               else if (id === "f-shot") filters.shot = val;
+              else if (id === "f-fix") filters.fix = val;
               else if (id === "f-sort") filters.sort = val || "streak-desc";
               else if (id === "f-skipcat") filters.skipCat = val;
               renderTable();
@@ -1967,24 +2161,29 @@
         const verify = (DATA.failedToVerify || []).length;
         const rate = passRate(s).toFixed(1);
         const cards = [
-          { label: "Total tests", value: total, key: null },
-          { label: "Passed", value: passed, cls: "pass-fg", key: null },
-          { label: "Failed", value: failed, cls: "fail-fg", tab: "failed" },
-          { label: "Skipped", value: skipped, cls: "skip-fg", tab: "skipped" },
+          { label: "Total tests", value: total, icon: "i-layers", iconFg: "metric-total-icon", iconBg: "neutral-bg" },
+          { label: "Passed", value: passed, cls: "pass-fg", icon: "i-check-circle", iconBg: "pass-bg" },
+          { label: "Failed", value: failed, cls: "fail-fg", tab: "failed", icon: "i-x-circle", iconBg: "fail-bg" },
+          { label: "Skipped", value: skipped, cls: "skip-fg", tab: "skipped", icon: "i-skip-forward", iconBg: "skip-bg" },
           {
             label: "Pass rate",
             value: rate + "%",
             hint: PASS_RATE_HINT,
-            key: null,
+            icon: "i-activity",
+            iconFg: "link",
+            iconBg: "bg-row-selected",
           },
-          { label: "Failed to verify", value: verify, cls: "verify-fg", tab: "verify" },
+          { label: "Failed to verify", value: verify, cls: "verify-fg", tab: "verify", icon: "i-warning", iconBg: "verify-bg" },
         ];
         $("metrics").innerHTML = cards
           .map((c) => {
             const click = c.tab ? `data-tab-jump="${c.tab}" class="metric-card clickable"` : `class="metric-card"`;
             return `<div ${click}>
-              <div class="metric-label">${esc(c.label)}${c.hint ? `<span class="info-icon" tabindex="0" role="img" aria-label="${esc(c.hint)}" data-tip="${esc(c.hint)}">ⓘ</span>` : ""}</div>
-              <div class="metric-value" style="color:var(--${c.cls || "text-primary"})">${esc(c.value)}</div>
+              <div>
+                <div class="metric-label">${esc(c.label)}${c.hint ? `<span class="info-icon" tabindex="0" role="img" aria-label="${esc(c.hint)}" data-tip="${esc(c.hint)}">ⓘ</span>` : ""}</div>
+                <div class="metric-value" style="color:var(--${c.cls || "text-primary"})">${esc(c.value)}</div>
+              </div>
+              <span class="icon-tile" style="color:var(--${c.iconFg || c.cls});background:var(--${c.iconBg})"><svg class="icon" aria-hidden="true"><use href="#${c.icon}" /></svg></span>
             </div>`;
           })
           .join("");
@@ -2001,18 +2200,81 @@
         const sk = s.skipped ?? 0;
         const total = s.total || p + f + sk || 1;
         const pct = (n) => ((100 * n) / total).toFixed(1);
+        const count = s.total ?? p + f + sk;
+        const legend = (label, n, dot, text) =>
+          `<span><span class="dist-dot" style="background:var(--${dot})"></span>${label} ${n} <strong style="color:var(--${text})">(${pct(n)}%)</strong></span>`;
         $("dist-panel").innerHTML = `
-          <div style="font-weight:600;font-size:14px">Test result distribution</div>
+          <div class="dist-head">
+            <div class="panel-head">
+              <span class="icon-tile"><svg class="icon" aria-hidden="true"><use href="#i-chart-pie" /></svg></span>
+              <div>
+                <span class="panel-title">Execution breakdown</span>
+                <span class="panel-sub">Test outcomes from the latest run</span>
+              </div>
+            </div>
+            <span class="dist-total">${count} test${count === 1 ? "" : "s"}</span>
+          </div>
           <div class="dist-bar" role="img" aria-label="Distribution of test results">
-            <div class="dist-seg" style="width:${pct(p)}%;background:var(--pass-fg)" title="Passed ${p} (${pct(p)}%)"></div>
+            <div class="dist-seg" style="width:${pct(p)}%;background:var(--chart-pass)" title="Passed ${p} (${pct(p)}%)"></div>
             <div class="dist-seg" style="width:${pct(f)}%;background:var(--fail-fg)" title="Failed ${f} (${pct(f)}%)"></div>
             <div class="dist-seg" style="width:${pct(sk)}%;background:var(--skip-bar)" title="Skipped ${sk} (${pct(sk)}%)"></div>
           </div>
           <div class="dist-legend">
-            <span><span class="dist-dot" style="background:var(--pass-fg)"></span>Passed ${p} (${pct(p)}%)</span>
-            <span><span class="dist-dot" style="background:var(--fail-fg)"></span>Failed ${f} (${pct(f)}%)</span>
-            <span><span class="dist-dot" style="background:var(--skip-fg)"></span>Skipped ${sk} (${pct(sk)}%)</span>
+            ${legend("Passed", p, "chart-pass", "pass-fg")}
+            ${legend("Failed", f, "fail-fg", "fail-fg")}
+            ${legend("Skipped", sk, "skip-bar", "skip-badge-fg")}
           </div>`;
+      }
+
+      const HISTORY_RANGES = ["5", "10", "30"];
+      const HISTORY_PLOT_HEIGHT = 190; // keep in sync with --plot-height
+      let historyRange = "5";
+
+      /** Counts for one run; `rate` is null when there is nothing to calculate it from. */
+      function historyRun(r) {
+        const st = r.stats;
+        const passed = st?.expected ?? 0;
+        const failed = st?.unexpected ?? 0;
+        const skipped = st?.skipped ?? 0;
+        return {
+          at: r.ingestedAt,
+          hasStats: !!st,
+          passed,
+          failed,
+          skipped,
+          sum: passed + failed + skipped,
+          total: st?.total ?? passed + failed + skipped,
+          rate: passed + failed > 0 ? passRate(st) : null,
+        };
+      }
+
+      function historyNote(text, icon = "", tone = "") {
+        const svg = icon ? `<svg class="icon" aria-hidden="true"><use href="#${icon}" /></svg>` : "";
+        return `<div class="history-stat-note ${tone}">${svg}${esc(text)}</div>`;
+      }
+
+      function passRateNote(latest, prev) {
+        if (latest.rate == null || prev?.rate == null) return historyNote("No previous run to compare");
+        const diff = Number((latest.rate - prev.rate).toFixed(1));
+        if (diff === 0) return historyNote("No change vs previous run", "i-minus");
+        const text = `${diff > 0 ? "+" : "−"}${Math.abs(diff).toFixed(1)} pp vs previous run`;
+        return diff > 0 ? historyNote(text, "i-trend-up", "better") : historyNote(text, "i-trend-down", "worse");
+      }
+
+      function failuresNote(latest, prev) {
+        if (!latest.hasStats || !prev?.hasStats) return historyNote("No previous run to compare");
+        const diff = latest.failed - prev.failed;
+        if (diff === 0) return historyNote("No change vs previous run", "i-minus");
+        const n = Math.abs(diff);
+        const text = `${n} ${diff < 0 ? "fewer" : "more"} failure${n === 1 ? "" : "s"}`;
+        return diff < 0 ? historyNote(text, "i-arrow-down", "better") : historyNote(text, "i-arrow-up", "worse");
+      }
+
+      /** Round axis step (1, 2 or 5 × 10ⁿ) that covers `max` in about three intervals. */
+      function axisStep(max) {
+        const raw = Math.max(1, max / 3);
+        const pow = 10 ** Math.floor(Math.log10(raw));
+        return ([1, 2, 5].find((m) => m * pow >= raw) ?? 10) * pow;
       }
 
       function renderHistory() {
@@ -2023,38 +2285,106 @@
           return;
         }
         panel.hidden = false;
-        $("history-bars").innerHTML = hist
-          .map((r) => {
-            const st = r.stats || {};
-            const p = st.expected ?? 0;
-            const f = st.unexpected ?? 0;
-            const sk = st.skipped ?? 0;
-            const sum = p + f + sk || 1;
-            const hp = (88 * p) / sum;
-            const hf = (88 * f) / sum;
-            const hsk = (88 * sk) / sum;
-            const stamp = formatHistoryStamp(r.ingestedAt);
-            const imported = formatWhen(r.ingestedAt);
-            return `<div class="history-col" tabindex="0" data-tip-imported="${esc(imported)}" data-tip-pass="${p}" data-tip-fail="${f}" data-tip-skip="${sk}">
-              <div class="history-stack" aria-label="Import ${imported}: ${p} passed, ${f} failed, ${sk} skipped">
-                <span style="height:${hp}px;background:var(--pass-fg)"></span>
-                <span style="height:${hf}px;background:var(--fail-fg)"></span>
-                <span style="height:${hsk}px;background:var(--skip-bar)"></span>
-              </div>
-              <div class="history-label">
-                <span class="history-date">${esc(stamp.date)}</span>
-                <span class="history-time">${esc(stamp.time)}</span>
-              </div>
+        $("history-range").innerHTML = customSelectHtml(
+          "h-range",
+          HISTORY_RANGES.map((n) => ({ value: n, label: `Last ${n} runs` })),
+          historyRange,
+        );
+        bindCustomSelects($("history-range"));
+        renderHistoryRange();
+      }
+
+      function renderHistoryRange() {
+        const all = (DATA?.runHistory || []).map(historyRun);
+        const runs = all.slice(-Number(historyRange));
+        renderHistoryStats(all, runs);
+        renderHistoryChart(runs);
+      }
+
+      function renderHistoryStats(all, runs) {
+        const latest = all[all.length - 1];
+        const prev = all[all.length - 2];
+        const rates = runs.map((r) => r.rate).filter((rate) => rate != null);
+        const avg = rates.length ? rates.reduce((a, b) => a + b, 0) / rates.length : null;
+        const pct = (n) => (n == null ? "—" : `${n.toFixed(1)}%`);
+        const stat = (label, value, color, note) => `<div>
+            <div class="history-stat-label">${label}</div>
+            <div class="history-stat-value" style="color:var(--${color})">${value}</div>
+            ${note}
+          </div>`;
+        $("history-stats").innerHTML =
+          stat(
+            "Latest pass rate",
+            pct(latest.rate),
+            latest.rate == null ? "text-primary" : "chart-pass",
+            passRateNote(latest, prev),
+          ) +
+          stat(
+            "Average pass rate",
+            pct(avg),
+            "text-primary",
+            historyNote(rates.length ? `Across ${rates.length} execution${rates.length === 1 ? "" : "s"}` : "No data available"),
+          ) +
+          stat(
+            "Latest failures",
+            latest.hasStats ? latest.failed : "—",
+            latest.failed > 0 ? "fail-fg" : "text-primary",
+            failuresNote(latest, prev),
+          );
+      }
+
+      function renderHistoryChart(runs) {
+        const max = Math.max(1, ...runs.map((r) => r.sum));
+        const step = axisStep(max);
+        const top = Math.ceil(max / step) * step;
+        const ticks = [];
+        for (let v = 0; v <= top; v += step) ticks.push(v);
+        const at = (v) => `bottom:${(100 * v) / top}%`;
+
+        $("history-axis").innerHTML =
+          `<span class="history-axis-sizer">${top}</span>` +
+          ticks.map((v) => `<span class="history-axis-tick" style="${at(v)}">${v}</span>`).join("");
+
+        const segment = (n, color, label = "") =>
+          n > 0 ? `<span style="flex-grow:${n};background:var(--${color})">${label}</span>` : "";
+        const cols = runs.map((r) => {
+          const stamp = formatHistoryStamp(r.at);
+          const when = formatWhen(r.at);
+          const show = (n) => (r.hasStats ? n : "—");
+          const rate = r.rate == null ? "—" : `${r.rate.toFixed(1)}%`;
+          const summary = r.hasStats
+            ? `${r.total} tests, ${r.passed} passed, ${r.failed} failed, ${r.skipped} skipped, pass rate ${rate}`
+            : "no data";
+          const fitsLabel = (HISTORY_PLOT_HEIGHT * r.passed) / top >= 18;
+          const bar = r.sum
+            ? `<div class="history-bar" style="height:${(100 * r.sum) / top}%">
+                ${segment(r.passed, "chart-pass", fitsLabel ? r.passed : "")}
+                ${segment(r.failed, "fail-fg")}
+                ${segment(r.skipped, "skip-bar")}
+              </div>`
+            : `<span class="history-no-data">No data</span>`;
+          return `<div class="history-col" tabindex="0" role="img" aria-label="${esc(`${when}: ${summary}`)}" data-tip-imported="${esc(when)}" data-tip-total="${show(r.total)}" data-tip-pass="${show(r.passed)}" data-tip-fail="${show(r.failed)}" data-tip-skip="${show(r.skipped)}" data-tip-rate="${rate}">
+              <div class="history-bar-area">${bar}</div>
+              <span class="history-date">${esc(stamp.date)}</span>
+              <span class="history-time">${esc(stamp.time)}</span>
             </div>`;
-          })
-          .join("");
+        });
+        $("history-plot").innerHTML =
+          `<div class="history-grid">${ticks.map((v) => `<span style="${at(v)}"></span>`).join("")}</div>` + cols.join("");
+        scrollHistoryToLatest();
+      }
+
+      /** Longer ranges can overflow on narrow screens; the newest run is on the right. */
+      function scrollHistoryToLatest() {
+        const scroll = $("history-scroll");
+        scroll.scrollLeft = scroll.scrollWidth;
       }
 
       function setupHistoryToggle() {
         const panel = $("history-panel");
         panel.addEventListener("toggle", () => {
           $("history-summary").setAttribute("aria-expanded", String(panel.open));
-          $("history-toggle-label").textContent = panel.open ? "Collapse" : "Expand";
+          if (panel.open) scrollHistoryToLatest();
         });
       }
 
@@ -2095,13 +2425,16 @@
 
       function showHistoryFloatTip(col, tip) {
         const imported = col.dataset.tipImported || "";
-        const p = col.dataset.tipPass ?? "0";
-        const f = col.dataset.tipFail ?? "0";
-        const sk = col.dataset.tipSkip ?? "0";
-        tip.innerHTML = `<strong>Imported ${esc(imported)}</strong>
-          <div class="hist-row"><span class="hist-pass">Passed</span><span>${esc(p)}</span></div>
-          <div class="hist-row"><span class="hist-fail">Failed</span><span>${esc(f)}</span></div>
-          <div class="hist-row"><span class="hist-skip">Skipped</span><span>${esc(sk)}</span></div>`;
+        const { tipTotal, tipPass, tipFail, tipSkip, tipRate } = col.dataset;
+        const row = (label, value, cls = "") =>
+          `<div class="hist-row"><span class="${cls}">${label}</span><span>${esc(value)}</span></div>`;
+        tip.innerHTML =
+          `<strong>Imported ${esc(imported)}</strong>` +
+          row("Total tests", tipTotal) +
+          row("Passed", tipPass, "hist-pass") +
+          row("Failed", tipFail, "hist-fail") +
+          row("Skipped", tipSkip, "hist-skip") +
+          row("Pass rate", tipRate);
         tip.removeAttribute("hidden");
         tip.style.left = "-9999px";
         tip.style.top = "0";
@@ -2171,6 +2504,7 @@
             )}
             <button type="button" class="link-btn" id="f-clear">Clear filters</button>`;
         } else {
+          const verify = activeTab === "verify";
           tb.innerHTML = `
             <input type="search" id="f-search" placeholder="Search by test ID, name or error…" value="${esc(filters.search)}" />
             ${customSelectHtml(
@@ -2184,26 +2518,30 @@
               ],
               filters.errorCat,
             )}
-            ${customSelectHtml(
-              "f-streak",
-              [
-                { value: "", label: "All streaks" },
-                { value: "1", label: "First failure" },
-                { value: "2", label: "2 consecutive" },
-                { value: "3", label: "3+ consecutive" },
-                { value: "5", label: "5+ consecutive" },
-              ],
-              filters.streak,
-            )}
-            ${customSelectHtml(
-              "f-prev",
-              [
-                { value: "", label: "Previous run" },
-                { value: "failed", label: "Failed previous" },
-                { value: "not", label: "Not failed previous" },
-              ],
-              filters.prev,
-            )}
+            ${
+              verify
+                ? ""
+                : customSelectHtml(
+                    "f-streak",
+                    [
+                      { value: "", label: "All streaks" },
+                      { value: "1", label: "First failure" },
+                      { value: "2", label: "2 consecutive" },
+                      { value: "3", label: "3+ consecutive" },
+                      { value: "5", label: "5+ consecutive" },
+                    ],
+                    filters.streak,
+                  ) +
+                  customSelectHtml(
+                    "f-prev",
+                    [
+                      { value: "", label: "Previous run" },
+                      { value: "failed", label: "Failed previous" },
+                      { value: "not", label: "Not failed previous" },
+                    ],
+                    filters.prev,
+                  )
+            }
             ${customSelectHtml(
               "f-shot",
               [
@@ -2213,6 +2551,19 @@
               ],
               filters.shot,
             )}
+            ${
+              verify
+                ? customSelectHtml(
+                    "f-fix",
+                    [
+                      { value: "", label: "Jira ticket for fix" },
+                      { value: "yes", label: "Fix ticket: Yes" },
+                      { value: "no", label: "Fix ticket: No" },
+                    ],
+                    filters.fix,
+                  )
+                : ""
+            }
             ${customSelectHtml(
               "f-sort",
               [
@@ -2232,26 +2583,32 @@
         });
         bindCustomSelects(tb);
         $("f-clear")?.addEventListener("click", () => {
-          Object.assign(filters, { search: "", errorCat: "", streak: "", prev: "", shot: "", sort: "streak-desc", skipCat: "" });
+          Object.assign(filters, { search: "", errorCat: "", streak: "", prev: "", shot: "", fix: "", sort: "streak-desc", skipCat: "" });
           renderToolbar();
           renderTable();
         });
       }
 
-      function filterFailed(rows) {
+      /** Filters are shared between tabs, so only the ones visible on the given tab may apply. */
+      function filterFailed(rows, mode = "failed") {
+        const verify = mode === "verify";
         return rows.filter((t) => {
           const errMsg = effectiveErrorMessage(t);
           const { category } = classifyError(errMsg);
           const q = filters.search;
           if (q && !`${t.testCaseKey} ${t.title} ${errMsg}`.toLowerCase().includes(q)) return false;
           if (filters.errorCat && category !== filters.errorCat) return false;
-          const st = t.consecutiveFailures ?? 0;
-          if (filters.streak === "1" && st !== 1) return false;
-          if (filters.streak === "2" && st !== 2) return false;
-          if (filters.streak === "3" && st < 3) return false;
-          if (filters.streak === "5" && st < 5) return false;
-          if (filters.prev === "failed" && t.failedInPreviousRun !== true) return false;
-          if (filters.prev === "not" && t.failedInPreviousRun !== false) return false;
+          if (verify) {
+            if (filters.fix && hasOpenFix(t) !== (filters.fix === "yes")) return false;
+          } else {
+            const st = t.consecutiveFailures ?? 0;
+            if (filters.streak === "1" && st !== 1) return false;
+            if (filters.streak === "2" && st !== 2) return false;
+            if (filters.streak === "3" && st < 3) return false;
+            if (filters.streak === "5" && st < 5) return false;
+            if (filters.prev === "failed" && t.failedInPreviousRun !== true) return false;
+            if (filters.prev === "not" && t.failedInPreviousRun !== false) return false;
+          }
           if (filters.shot === "yes" && !t.screenshotUrl) return false;
           if (filters.shot === "no" && t.screenshotUrl) return false;
           return true;
@@ -2445,13 +2802,17 @@
         </span>`;
       }
 
+      /** The Yes/No shown in the "Jira ticket for fix" column. */
+      function hasOpenFix(t) {
+        return !!t.jiraFix?.hasOpenFixTask && t.jiraFix.configured !== false;
+      }
+
       function jiraFixCell(t) {
         const jf = t.jiraFix || {};
-        const yes = !!jf.hasOpenFixTask;
         const closed = jf.closedTasks || [];
         const closedN = closed.length || jf.closedCount || 0;
         let fixBadge;
-        if (yes && jf.configured !== false) {
+        if (hasOpenFix(t)) {
           fixBadge = jiraFixYesBadge(jf, t.testCaseKey);
         } else {
           const tip = jiraFixNoTooltip(closedN, jf.configured);
@@ -2584,7 +2945,7 @@
           } else {
             html = `<table class="data"><thead><tr>
               <th style="width:35%">Test case</th><th style="width:35%">Error summary</th>
-              <th>Previous run</th><th>Streak</th><th>Shot</th><th></th></tr></thead><tbody>
+              <th>Previous run</th><th>Streak</th><th class="col-shot">Shot</th><th></th></tr></thead><tbody>
               ${rows.map((t, i) => failedRow(t, "failed", i)).join("")}
               </tbody></table>`;
           }
@@ -2599,14 +2960,14 @@
               </tr></thead><tbody>${rows.map((t, i) => skippedRow(t, i)).join("")}</tbody></table>`;
           }
         } else {
-          rows = sortFailed(filterFailed(DATA.failedToVerify || []));
+          rows = sortFailed(filterFailed(DATA.failedToVerify || [], "verify"));
           if (activeTab === "verify") filters.sort = filters.sort || "streak-desc";
           total = (DATA.failedToVerify || []).length;
           if (total === 0) html = emptyHtml("verify", "No tests require additional verification", "No 3+ consecutive failures in the latest run.");
           else if (!rows.length) html = emptyHtml("filter", "No tests match your filters", "");
           else {
             html = `<table class="data"><thead><tr>
-              <th>Test case</th><th>Error summary</th><th>Streak</th><th>${jiraFixColHeader()}</th><th>Shot</th><th></th>
+              <th>Test case</th><th>Error summary</th><th>Streak</th><th>${jiraFixColHeader()}</th><th class="col-shot">Shot</th><th></th>
               </tr></thead><tbody>${rows.map((t, i) => failedRow(t, "verify", i)).join("")}</tbody></table>`;
           }
         }
@@ -2624,7 +2985,7 @@
       }
 
       window.clearFilters = () => {
-        Object.assign(filters, { search: "", errorCat: "", streak: "", prev: "", shot: "", skipCat: "" });
+        Object.assign(filters, { search: "", errorCat: "", streak: "", prev: "", shot: "", fix: "", skipCat: "" });
         renderToolbar();
         renderTable();
       };
@@ -2645,7 +3006,7 @@
           ${mode === "failed" ? `<td>${prevRunBadge(t)}</td>` : ""}
           <td>${streakHtml(t.consecutiveFailures ?? 0)}</td>
           ${mode === "verify" ? `<td>${jiraFixCell(t)}</td>` : ""}
-          <td>${shotCell(t.screenshotUrl, t.testCaseKey)}</td>
+          <td class="col-shot">${shotCell(t.screenshotUrl, t.testCaseKey)}</td>
           <td class="chev">›</td></tr>`;
       }
 
@@ -2662,7 +3023,7 @@
 
       function getRowData(mode, idx) {
         if (mode === "skipped") return filterSkippedRows()[idx];
-        if (mode === "verify") return sortFailed(filterFailed(DATA.failedToVerify || []))[idx];
+        if (mode === "verify") return sortFailed(filterFailed(DATA.failedToVerify || [], "verify"))[idx];
         return sortFailed(filterFailed(DATA.failedTests || []))[idx];
       }
 

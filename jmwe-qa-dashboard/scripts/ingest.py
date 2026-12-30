@@ -259,7 +259,7 @@ def ingest(report_dir: Path, label: str) -> Path:
                 "stats": r.get("stats"),
                 "failedCount": sum(1 for v in r.get("tests", {}).values() if v == "failed"),
             }
-            for r in runs[-14:]
+            for r in runs[-30:]  # longest range offered by the dashboard ("Last 30 runs")
         ],
     }
 
